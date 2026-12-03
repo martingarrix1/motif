@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 224편 · 워드프레스 162편 · 마지막 갱신 2026-12-02 (매일 아침 자동 갱신)
+티스토리 225편 · 워드프레스 163편 · 마지막 갱신 2026-12-03 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -179,7 +179,8 @@
 - 26-04-24 | 전주·익산 신차패키지 완벽 가이드 | 에센셜 99만원부터 프레스티지 250만원까지 3종 비교 | https://motif-jeonju.tistory.com/20 | 솔라가드 LX · 제니스 IR · 가격·비용 · 비교
 - 26-04-04 | 테슬라 주니퍼 신차패키지, 전주 모티프가 제안하는 기준 | https://motif-jeonju.tistory.com/8 | 주니퍼 · 솔라가드 LX · 제니스 IR · 가격·비용 · 농도 선택
 
-### PPF·랩핑 (39편)
+### PPF·랩핑 (40편)
+- 26-12-03 | 전주 PPF 필요 없다 vs 필요하다. 도대체 누구 말이 맞는 걸까요 | https://motif-jeonju.tistory.com/226 | 엑스펠 · 얼티메이트 플러스 · 비교 · 가격·비용
 - 26-11-20 | 유독 테슬라 차주분들이 전체 PPF를 고려하는 이유 | https://motif-jeonju.tistory.com/206 | 테슬라 · 엑스펠 · 가격·비용 · 시공 후 관리
 - 26-11-17 | 전주 PPF. 폴스타4 엑스펠 익스트림 매트와 솔라가드 제니스 IR | https://motif-jeonju.tistory.com/198 | 제니스 IR · 엑스펠 · 가격·비용 · 시공 후 관리
 - 26-11-11 | 전주 PPF 도어 전체에 시공하면 문콕도 막을 수 있을까 | https://motif-jeonju.tistory.com/188 | 엑스펠 · 가격·비용 · 시공 후 관리
@@ -382,7 +383,8 @@
 - 26-06-15 | 전주 신차패키지 출고 절차 Q&A | 검수·번호판·시공 순서 총정리 | https://motif-jeonju.com/jeonju-newcar-package-process/
 - 26-06-03 | 전주 신차패키지 3종 비교 가이드 | 에센셜 vs 시그니처 vs 프레스티지 — 어떤 게 나에게 맞을까? | https://motif-jeonju.com/22-2/ | 비교
 
-### PPF·랩핑 (32편)
+### PPF·랩핑 (33편)
+- 26-12-03 | PPF 필요할까 Q&A — 도색 비교 · 시공 범위 · 필름 선택 기준 | https://motif-jeonju.com/jeonju-ppf-need-or-not/ | 비교
 - 26-11-27 | 모티프 분야별 전담 · 예약제 Q&A — 하루 한두 대 · 틴팅과 PPF 전담 · 당일 출고 기준 | https://motif-jeonju.com/jeonju-tinting-specialist-reservation/
 - 26-11-20 | 테슬라 전체 PPF Q&A — 보호 부위 · 유리막코팅과 차이 · 예산별 시공 범위 | https://motif-jeonju.com/jeonju-tesla-full-ppf-why/ | 테슬라 · 비교
 - 26-11-17 | 폴스타4 엑스펠 익스트림 매트 PPF Q&A — 무광 도색과 차이 · 시공 난점 · 제니스 IR 내부 반사율 6% | https://motif-jeonju.com/jeonju-polestar4-xpel-extreme-matte/ | 제니스 IR · 엑스펠 · 비교 · 반사
