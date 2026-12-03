@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224502224003",
-    "at": "2026-12-03T00:55:31Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -267,6 +264,14 @@
       "tistory": "https://motif-jeonju.tistory.com/225",
       "wordpress": "https://motif-jeonju.com/jeonju-low-cost-film-tser/",
       "at": "2026-12-02",
+      "bing": true,
+      "google": "requested"
+    },
+    "224502224003": {
+      "title": "전주 PPF 필요 없다 vs 필요하다. 도대체 누구 말이 맞는 걸까요?",
+      "tistory": "https://motif-jeonju.tistory.com/226",
+      "wordpress": "https://motif-jeonju.com/jeonju-ppf-need-or-not/",
+      "at": "2026-12-03",
       "bing": true,
       "google": "requested"
     }
