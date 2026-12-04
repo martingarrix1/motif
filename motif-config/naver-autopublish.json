@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224504012649",
-    "at": "2026-12-04T06:54:46Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -292,6 +289,14 @@
       "title": "전주 PPF. 모티프는 왜 엑스펠을 선택했을까요?",
       "tistory": "https://motif-jeonju.tistory.com/228",
       "wordpress": "https://motif-jeonju.com/jeonju-why-xpel-ppf/",
+      "at": "2026-12-04",
+      "bing": true,
+      "google": "requested"
+    },
+    "224504012649": {
+      "title": "전주 모티프 이야기. 여러 브랜드보다 하나의 기준을 선택한 이유",
+      "tistory": "https://motif-jeonju.tistory.com/229",
+      "wordpress": "https://motif-jeonju.com/jeonju-motif-one-standard/",
       "at": "2026-12-04",
       "bing": true,
       "google": "requested"
