@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 225편 · 워드프레스 163편 · 마지막 갱신 2026-12-03 (매일 아침 자동 갱신)
+티스토리 227편 · 워드프레스 165편 · 마지막 갱신 2026-12-04 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -135,7 +135,8 @@
 - 26-04-26 | 전주LX 정말 그 돈값 할까? | TSER 70% 동일한데 가격은 두 배, 솔라가드 더엘엑스의 진짜 차이 | https://motif-jeonju.tistory.com/21 | EV9 · 솔라가드 LX · 스텔스·무광 · 가격·비용 · 열차단·TSER
 - 26-04-16 | 전주썬팅 잘하는곳, 가격보다 '제조원'을 먼저 확인해야 하는 이유는? | https://motif-jeonju.tistory.com/12 | 솔라가드 LX · 가격·비용 · 구조·기술
 
-### 썬팅-재시공·관리·내구성 (17편)
+### 썬팅-재시공·관리·내구성 (18편)
+- 26-12-03 | 보라색으로 변한 썬팅 재시공 — 수동 코란도C에 솔라가드 S라인을 권한 세 가지 기준 | https://motif-jeonju.tistory.com/227 | S라인 · 중고차·재시공 · 가격·비용
 - 26-11-19 | 전주 썬팅 수명은 몇 년일까? 재시공 시기를 알려주는 신호들 | https://motif-jeonju.tistory.com/203 | 솔라가드 LX · 티타늄 · 내구성·보증 · 중고차·재시공
 - 26-11-14 | 전주 솔라가드 LX. 시공 후 건조가 오래 걸리는 이유는 무엇일까 | https://motif-jeonju.tistory.com/193 | 솔라가드 LX · 시공 후 관리 · 가격·비용
 - 26-11-12 | 전주 솔라가드 LX 시공 〔N〕년 뒤. 다시 만난 유리는 정말 그대로였을까 | https://motif-jeonju.tistory.com/191 | 솔라가드 LX · 가격·비용 · 구조·기술
@@ -179,7 +180,8 @@
 - 26-04-24 | 전주·익산 신차패키지 완벽 가이드 | 에센셜 99만원부터 프레스티지 250만원까지 3종 비교 | https://motif-jeonju.tistory.com/20 | 솔라가드 LX · 제니스 IR · 가격·비용 · 비교
 - 26-04-04 | 테슬라 주니퍼 신차패키지, 전주 모티프가 제안하는 기준 | https://motif-jeonju.tistory.com/8 | 주니퍼 · 솔라가드 LX · 제니스 IR · 가격·비용 · 농도 선택
 
-### PPF·랩핑 (40편)
+### PPF·랩핑 (41편)
+- 26-12-04 | 전주 PPF. 모티프는 왜 엑스펠을 선택했을까요 | https://motif-jeonju.tistory.com/228 | 포르쉐 · 엑스펠 · 얼티메이트 플러스 · 가격·비용 · 내구성·보증
 - 26-12-03 | 전주 PPF 필요 없다 vs 필요하다. 도대체 누구 말이 맞는 걸까요 | https://motif-jeonju.tistory.com/226 | 엑스펠 · 얼티메이트 플러스 · 비교 · 가격·비용
 - 26-11-20 | 유독 테슬라 차주분들이 전체 PPF를 고려하는 이유 | https://motif-jeonju.tistory.com/206 | 테슬라 · 엑스펠 · 가격·비용 · 시공 후 관리
 - 26-11-17 | 전주 PPF. 폴스타4 엑스펠 익스트림 매트와 솔라가드 제니스 IR | https://motif-jeonju.tistory.com/198 | 제니스 IR · 엑스펠 · 가격·비용 · 시공 후 관리
@@ -353,7 +355,8 @@
 - 26-06-09 | 전주썬팅 가격, 왜 3배~10배 차이 날까 | 필름값에 담긴 것 분해 | https://motif-jeonju.com/%ec%a0%84%ec%a3%bc%ec%8d%ac%ed%8c%85-%ea%b0%80%ea%b2%a9-%ec%99%9c-3%eb%b0%b010%eb%b0%b0-%ec%b0%a8%ec%9d%b4-%eb%82%a0%ea%b9%8c-%ed%95%84%eb%a6%84%ea%b0%92%ec%97%90-%eb%8b%b4%ea%b8%b4-%ea%b2%83/ | 가격·비용 · 비교
 - 26-06-05 | 전주썬팅 기준 | 가격보다 먼저 봐야 할 필름 구조·측정 기준 완전 정리 | https://motif-jeonju.com/%ec%a0%84%ec%a3%bc%ec%8d%ac%ed%8c%85-%ea%b8%b0%ec%a4%80-%ea%b0%80%ea%b2%a9%eb%b3%b4%eb%8b%a4-%eb%a8%bc%ec%a0%80-%eb%b4%90%ec%95%bc-%ed%95%a0-%ed%95%84%eb%a6%84-%ea%b5%ac%ec%a1%b0%c2%b7%ec%b8%a1/ | 가격·비용 · 구조·기술
 
-### 썬팅-재시공·관리·내구성 (10편)
+### 썬팅-재시공·관리·내구성 (11편)
+- 26-12-03 | 썬팅 재시공 Q&A — 보라색 변색 필름 · 등급 선택 기준 · 솔라가드 S라인 · 1박 2일 일정 | https://motif-jeonju.com/jeonju-korando-c-s-line-retinting/ | S라인 · 내구성·보증 · 중고차·재시공
 - 26-12-01 | 썬팅 내구성 Q&A — 브랜드와 제품 등급 · 열흡수 필름의 장기 품질 · 재시공 비용 | https://motif-jeonju.com/jeonju-tinting-brand-durability/ | 가격·비용 · 내구성·보증
 - 26-11-23 | 필랑트 솔라가드 LX Q&A — 첫 신차 · 전면 40% 측후면 25% · 재시공 없는 선택 | https://motif-jeonju.com/jeonju-filante-lx-40-25/ | 솔라가드 LX · 중고차·재시공
 - 26-11-19 | 썬팅 수명과 재시공 시기 Q&A — 변색 · 기포 · 보증 기간으로 읽는 교체 신호 | https://motif-jeonju.com/jeonju-tinting-lifespan/ | 내구성·보증 · 중고차·재시공
@@ -383,7 +386,8 @@
 - 26-06-15 | 전주 신차패키지 출고 절차 Q&A | 검수·번호판·시공 순서 총정리 | https://motif-jeonju.com/jeonju-newcar-package-process/
 - 26-06-03 | 전주 신차패키지 3종 비교 가이드 | 에센셜 vs 시그니처 vs 프레스티지 — 어떤 게 나에게 맞을까? | https://motif-jeonju.com/22-2/ | 비교
 
-### PPF·랩핑 (33편)
+### PPF·랩핑 (34편)
+- 26-12-04 | 엑스펠 PPF 선택 이유 Q&A — 재단 기술 · 자가복원 · 리비안 공급 · 보증 체계 | https://motif-jeonju.com/jeonju-why-xpel-ppf/ | 엑스펠 · 내구성·보증 · 시공 품질
 - 26-12-03 | PPF 필요할까 Q&A — 도색 비교 · 시공 범위 · 필름 선택 기준 | https://motif-jeonju.com/jeonju-ppf-need-or-not/ | 비교
 - 26-11-27 | 모티프 분야별 전담 · 예약제 Q&A — 하루 한두 대 · 틴팅과 PPF 전담 · 당일 출고 기준 | https://motif-jeonju.com/jeonju-tinting-specialist-reservation/
 - 26-11-20 | 테슬라 전체 PPF Q&A — 보호 부위 · 유리막코팅과 차이 · 예산별 시공 범위 | https://motif-jeonju.com/jeonju-tesla-full-ppf-why/ | 테슬라 · 비교
