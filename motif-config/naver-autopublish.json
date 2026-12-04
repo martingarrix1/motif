@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224503620672",
-    "at": "2026-12-04T00:54:54Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -287,6 +284,14 @@
       "google": "requested",
       "tistory_title": "보라색으로 변한 썬팅 재시공 — 수동 코란도C에 솔라가드 S라인을 권한 세 가지 기준",
       "rewritten": "2026-12-03 마틴 요청으로 제목 · 문장 · 형식을 네이버와 다르게 고쳐 다시 발행"
+    },
+    "224503620672": {
+      "title": "전주 PPF. 모티프는 왜 엑스펠을 선택했을까요?",
+      "tistory": "https://motif-jeonju.tistory.com/228",
+      "wordpress": "https://motif-jeonju.com/jeonju-why-xpel-ppf/",
+      "at": "2026-12-04",
+      "bing": true,
+      "google": "requested"
     }
   },
   "skipped": {}
