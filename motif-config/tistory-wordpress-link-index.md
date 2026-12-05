@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 227편 · 워드프레스 165편 · 마지막 갱신 2026-12-04 (매일 아침 자동 갱신)
+티스토리 229편 · 워드프레스 167편 · 마지막 갱신 2026-12-05 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -43,7 +43,8 @@
 - 26-05-05 | 카시트 위 그 작은 피부를 위한 선택, 제니스 IR | 산타페 시그니처 패키지 시공기 | https://motif-jeonju.tistory.com/32 | 제니스 IR · 솔라가드 LX · 가격·비용 · 농도 선택
 - 26-03-31 | 버텍스 1100 vs 솔라가드 제니스IR | https://motif-jeonju.tistory.com/5 | 제니스 IR · 버텍스 1100 · 비교 · 가격·비용
 
-### 썬팅-원리·일반 (32편)
+### 썬팅-원리·일반 (33편)
+- 26-12-05 | 썬팅 필름의 내구성은 무엇을 기준으로 판단해야 할까요 | https://motif-jeonju.tistory.com/230 | 솔라가드 LX · 내구성·보증 · 가격·비용
 - 26-11-28 | 전주 썬팅 '반반사 필름'이라는 표현 왜 잘못됐을까요 | https://motif-jeonju.tistory.com/219 | 솔라가드 LX · 반사 · 가격·비용
 - 26-11-27 | 전주 썬팅 모티프가 분야별 전담 체제로 하루 한두 대 예약제만 고집하는 이유 | https://motif-jeonju.tistory.com/216 | 가격·비용 · 시공 품질
 - 26-11-23 | 전주 썬팅. 열차단 필름은 겨울철 실내 온도에 어떤 영향을 줄까요 | https://motif-jeonju.tistory.com/211 | 솔라가드 LX · 열차단·TSER · 가격·비용
@@ -255,7 +256,8 @@
 - 26-07-24 | 전주 GV70 썬팅 조합 — 전면 LX, 측후면 제니스IR로 나눈 이유 | https://motif-jeonju.tistory.com/119 | GV70 · 솔라가드 LX · 제니스 IR · 농도 선택 · 열차단·TSER
 - 26-07-13 | 여수에서 전주까지, 기아 EV5 차주가 제니스 IR을 고집한 이유 | https://motif-jeonju.tistory.com/108 | EV5 · 제니스 IR · 솔라가드 LX · 가격·비용 · 전파·하이패스
 
-### 매장·철학·기타 (4편)
+### 매장·철학·기타 (5편)
+- 26-12-04 | 전주 모티프 이야기. 여러 브랜드보다 하나의 기준을 선택한 이유 | https://motif-jeonju.tistory.com/229 | 엑스펠 · 가격·비용
 - 26-11-09 | 갓 칠한 벽에 액자를 걸어 본 적 있으신가요 | https://motif-jeonju.tistory.com/183 | 가격·비용 · 내구성·보증
 - 26-11-08 | 자동차는 같은 색상이라도 | https://motif-jeonju.tistory.com/178 | 보그 · 가격·비용 · 열차단·TSER
 - 26-11-08 | 새 차를 기다리는 시간은 | https://motif-jeonju.tistory.com/176 | 가격·비용
@@ -298,7 +300,8 @@
 - 26-06-05 | 틴팅 필름 단점 vs 특성, 어떻게 구분하나? | https://motif-jeonju.com/%ed%8b%b4%ed%8c%85-%ed%95%84%eb%a6%84-%eb%8b%a8%ec%a0%90-vs-%ed%8a%b9%ec%84%b1-%ec%96%b4%eb%96%bb%ea%b2%8c-%ea%b5%ac%eb%b6%84%ed%95%98%eb%82%98/ | 비교
 - 26-06-02 | 썬팅 필름, 고르기 전에 알아야 할 것들 — 전주 오너 틴터가 정리한 선택의 기준 | https://motif-jeonju.com/%ec%8d%ac%ed%8c%85-%ed%95%84%eb%a6%84-%ea%b3%a0%eb%a5%b4%ea%b8%b0-%ec%a0%84%ec%97%90-%ec%95%8c%ec%95%84%ec%95%bc-%ed%95%a0-%ea%b2%83%eb%93%a4-%ec%a0%84%ec%a3%bc-%ec%98%a4%eb%84%88-%ed%8b%b4/
 
-### 썬팅-수치·측정 (19편)
+### 썬팅-수치·측정 (20편)
+- 26-12-05 | 썬팅 필름 내구성 Q&A — TSER과 장기 품질 · 점착층 · 보증 기간 · 가속 시험 | https://motif-jeonju.com/jeonju-tinting-durability-criteria/ | 열차단·TSER · 내구성·보증
 - 26-12-02 | 저가 필름 TSER 70% Q&A — 측정 조건 · 국제 기준 표기 · 램프 시연과 적외선 차단율 | https://motif-jeonju.com/jeonju-low-cost-film-tser/ | 열차단·TSER
 - 26-11-30 | 신생 썬팅 필름 선택 Q&A — 초기 TSER와 내구성 · 장기 사용 이력 · 보증 주체 | https://motif-jeonju.com/jeonju-new-brand-film-tser/ | 열차단·TSER · 내구성·보증
 - 26-11-27 | 주니퍼 제니스 IR Q&A — LX 대신 권하는 상황 · 내부 반사율 6% · 보증 5년의 의미 | https://motif-jeonju.com/jeonju-juniper-zenith-ir-first/ | 주니퍼 · 솔라가드 LX · 제니스 IR · 내구성·보증 · 반사
@@ -368,7 +371,8 @@
 - 26-06-13 | 익산 골프 썬팅 재시공, 왕복 택시비 들여 전주까지 온 이유 | https://motif-jeonju.com/155-2/ | 중고차·재시공
 - 26-06-05 | 전주 썬팅 재시공 | 짙은 농도에도 야간 시야 지키는 비대칭 광학 | https://motif-jeonju.com/%ed%94%84%eb%9d%bc%ec%9d%b4%eb%b2%84%ec%8b%9c%eb%8a%94-%ec%b1%99%ea%b8%b0%ea%b3%a0-%ec%95%bc%ea%b0%84-%ec%8b%9c%ec%95%bc%eb%8a%94-%ec%a7%80%ed%82%a4%eb%8a%94-%eb%b2%95-%ec%a7%99%ec%9d%80-%ec%8d%ac/ | 농도 선택 · 야간 시야
 
-### 신차패키지·신차검수 (16편)
+### 신차패키지·신차검수 (17편)
+- 26-12-04 | 모티프 운영 기준 Q&A — 단일 브랜드 · 제품 선택 기준 · 출고 일정 · 하루 한두 대 예약제 | https://motif-jeonju.com/jeonju-motif-one-standard/
 - 26-11-28 | 테슬라 신차패키지 3종 Q&A — 출고 준비 순서 · 예산별 선택 기준 · 정상가와 혜택 | https://motif-jeonju.com/jeonju-tesla-package-delivery-prep/ | 테슬라
 - 26-11-17 | 테슬라 전라지역 신차 패키지 Q&A — 99 · 129 · 169만 원 구성 · 공통 품목 · 필름 등급 차이 | https://motif-jeonju.com/jeonju-tesla-jeolla-newcar-package/ | 테슬라 · 가격·비용 · 비교
 - 26-11-16 | GV80 신차 검수와 제니스 IR Q&A — 검수 순서 · 내부 반사율 6% · TSER 61% | https://motif-jeonju.com/jeonju-gv80-zenith-ir-inspection/ | GV80 · 제니스 IR · 열차단·TSER · 반사
