@@ -59,6 +59,25 @@ td.warn{color:#b45309}
 #gate{display:none;text-align:center;padding:90px 24px}
 #gate a{display:inline-block;margin-top:14px;padding:12px 22px;background:#111;color:#fff;border-radius:10px;text-decoration:none;font-size:14px}
 #app{display:none}
+.btn{border:none;background:#111;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;font-family:inherit;cursor:pointer}
+.btn.sub2{background:#eef0f3;color:#111}
+.btn:disabled{opacity:.4}
+textarea.sms{width:100%;height:130px;border:1.5px solid #e5e7eb;border-radius:10px;padding:10px;font-size:13px;font-family:inherit;background:#fafafa;resize:vertical}
+.paybig{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.paybig .v{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.paybig .c{font-size:12px;color:#6b7280;text-align:right;line-height:1.5}
+.prow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f1f2f4;font-size:13px}
+.prow .w{flex:1;min-width:0}
+.prow .w b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .w span{font-size:11.5px;color:#9ca3af}
+.prow .a{font-weight:700;white-space:nowrap}
+.prow .x{border:none;background:none;color:#9ca3af;font-size:16px;cursor:pointer;padding:4px 6px}
+.pv{border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin-top:10px;font-size:13px;background:#fcfcfd}
+.pv .l1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pv input[type=text],.pv input[type=number]{padding:7px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff;width:100%}
+.pv select{width:100%;margin-top:6px;padding:8px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
+.pv .g2{display:grid;grid-template-columns:96px 1fr 1fr;gap:6px;margin-top:6px}
+.pv.skip{opacity:.45}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -84,6 +103,21 @@ td.warn{color:#b45309}
     <div class="kpi"><div class="l">객단가</div><div class="v" id="k-avg">-</div><div class="s">금액 확인된 건 기준</div></div>
     <div class="kpi"><div class="l">예약 확정 예정</div><div class="v" id="k-res">-</div><div class="s" id="k-res-s"></div></div>
     <div class="kpi"><div class="l">이번 달 문의</div><div class="v" id="k-inq">-</div><div class="s" id="k-inq-s"></div></div>
+  </div>
+
+  <div class="card" id="payCard">
+    <h2>💰 실제 입금 확인</h2>
+    <div class="sub">전북은행 입금 문자를 붙여넣으면 고객 기록과 맞춰서 실제 매출로 잡습니다. 문자 원문은 저장하지 않고 날짜·금액·입금자명만 저장합니다.</div>
+    <div id="payErr" style="display:none;color:#b45309;font-size:12.5px;margin-bottom:8px"></div>
+    <div class="paybig"><div class="v" id="payTotal">-</div><div class="c" id="payCmp"></div></div>
+    <div id="payList"></div>
+    <button class="btn" id="payOpen" style="margin-top:12px;width:100%">입금 문자 붙여넣기</button>
+    <div id="payPanel" style="display:none;margin-top:12px">
+      <textarea class="sms" id="smsText" placeholder="전북은행 입금 문자를 그대로 붙여넣으세요. 여러 건을 한꺼번에 붙여넣어도 됩니다. 입금이 아닌 문자는 자동으로 건너뜁니다."></textarea>
+      <button class="btn sub2" id="payParse" style="margin-top:8px;width:100%">분석하기</button>
+      <div id="payPreview"></div>
+      <button class="btn" id="paySave" style="margin-top:12px;width:100%;display:none">선택한 입금 저장</button>
+    </div>
   </div>
 
   <div class="card">
@@ -146,7 +180,118 @@ const CATS = ['썬팅','PPF','가죽','유리막','전장','복합'];
 const CAT_LABEL = { '복합':'신차패키지' };
 
 let ALL = [];
+let PAY = [];
+let PAY_ERR = '';
+let PREVIEW = [];
 let viewY, viewM;
+
+// ---------- 입금 문자 분석 ----------
+function normName(s){ return String(s || '').replace(/[\s()㈜주식회사님]/g, '').toLowerCase(); }
+function splitMsgs(t){
+  return String(t || '').replace(/\r/g, '\n').split(/\n\s*\n|\[Web\s*발신\]/).map(s => s.trim()).filter(s => /입금/.test(s));
+}
+function parseBlock(b){
+  let txt = b;
+  const now = new Date(); let y = now.getFullYear(), mo = null, d = null, m;
+  if ((m = txt.match(/(20\d{2})[-./](\d{1,2})[-./](\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; txt = txt.replace(m[0], ' '); }
+  else if ((m = txt.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) { mo = +m[1]; d = +m[2]; txt = txt.replace(m[0], ' '); }
+  else if ((m = txt.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(?!\d)/))) { mo = +m[1]; d = +m[2]; txt = txt.replace(m[0], ' '); }
+  if (mo && !/(20\d{2})/.test(b) && mo > now.getMonth() + 1 + 6) y -= 1;
+  txt = txt.replace(/\d{1,2}\s*:\s*\d{2}(\s*:\s*\d{2})?/g, ' ');            // 시각
+  txt = txt.replace(/잔액\s*:?\s*[\d,]+\s*원?/g, ' ');                        // 잔액 금액 제거
+  let amount = null;
+  if ((m = txt.match(/([\d,]{3,})\s*원/))) amount = parseInt(m[1].replace(/,/g, ''), 10);
+  else if ((m = txt.match(/입금\s*:?\s*([\d,]{4,})/))) amount = parseInt(m[1].replace(/,/g, ''), 10);
+  if (m) txt = txt.replace(m[0], ' ');
+  txt = txt.replace(/\[[^\]]*\]/g, ' ').replace(/[\d*\-xX]{5,}/g, ' ');       // 계좌 마스킹
+  txt = txt.replace(/전북은행|JB\s*은행|전북|입금|출금|잔액|원|님|\bBank\b/gi, ' ');
+  const toks = txt.split(/[\s,:]+/).filter(x => /[가-힣A-Za-z㈜()]{2,}/.test(x));
+  const payer = (toks[toks.length - 1] || '').trim();
+  const date = (mo && d) ? (y + '-' + pad(mo) + '-' + pad(d)) : '';
+  return { date, amount, payer };
+}
+function dayDiff(a, b){ return Math.abs((new Date(a) - new Date(b)) / 86400000); }
+function candidatesFor(row){
+  const nn = normName(row.payer), list = [];
+  ALL.forEach(c => {
+    if (!c.name || c.name === 'VIP') return;
+    const dates = [normDate(c.doneDate), normDate(c.entryDate), String(c.timestamp || '').slice(0, 10)].filter(Boolean);
+    const near = row.date && dates.length ? Math.min.apply(null, dates.map(x => dayDiff(x, row.date))) : 999;
+    const nameHit = nn && (normName(c.name) === nn || normName(c.name).indexOf(nn) >= 0 || nn.indexOf(normName(c.name)) >= 0);
+    if (!nameHit && near > 60) return;
+    list.push({ c, near, nameHit });
+  });
+  list.sort((a, b) => (b.nameHit - a.nameHit) || (a.near - b.near));
+  return list.slice(0, 40);
+}
+function custLabel(c){
+  const dt = normDate(c.doneDate) || normDate(c.entryDate) || String(c.timestamp || '').slice(0, 10);
+  return (c.name || '') + ' · ' + (c.carType || '') + ' · ' + (dt ? dt.slice(5) : '') + (c.estPrice ? ' · ' + c.estPrice : '');
+}
+function renderPreview(){
+  const box = document.getElementById('payPreview'), sv = document.getElementById('paySave');
+  if (!PREVIEW.length) { box.innerHTML = ''; sv.style.display = 'none'; return; }
+  box.innerHTML = PREVIEW.map((r, i) => {
+    const cands = candidatesFor(r);
+    const best = cands.length && cands[0].nameHit ? cands[0].c.timestamp : '';
+    return '<div class="pv" data-i="' + i + '"><div class="l1"><label><input type="checkbox" class="pv-on" checked> 저장</label></div>' +
+      '<div class="g2"><input type="text" class="pv-date" value="' + esc(r.date) + '" placeholder="2026-12-05"><input type="number" class="pv-amt" value="' + (r.amount || '') + '" placeholder="금액(원)"><input type="text" class="pv-payer" value="' + esc(r.payer) + '" placeholder="입금자명"></div>' +
+      '<select class="pv-cust"><option value="">고객 연결 안 함</option>' + cands.map(x => '<option value="' + esc(x.c.timestamp) + '"' + (x.c.timestamp === best ? ' selected' : '') + '>' + (x.nameHit ? '★ ' : '') + esc(custLabel(x.c)) + '</option>').join('') + '</select></div>';
+  }).join('');
+  sv.style.display = 'block';
+}
+function doParse(){
+  const blocks = splitMsgs(document.getElementById('smsText').value);
+  PREVIEW = blocks.map(parseBlock).filter(r => r.amount);
+  if (!PREVIEW.length) { toast('입금 문자를 찾지 못했습니다'); }
+  renderPreview();
+}
+async function doSavePay(){
+  const rows = [...document.querySelectorAll('#payPreview .pv')];
+  const saved = [];
+  const btn = document.getElementById('paySave'); btn.disabled = true;
+  try {
+    for (const el of rows) {
+      if (!el.querySelector('.pv-on').checked) continue;
+      const date = normDate(el.querySelector('.pv-date').value.trim());
+      const amount = parseInt(el.querySelector('.pv-amt').value, 10);
+      const payer = el.querySelector('.pv-payer').value.trim();
+      const cts = el.querySelector('.pv-cust').value;
+      if (!date || !amount) { toast('날짜와 금액을 확인해 주세요'); btn.disabled = false; return; }
+      const c = ALL.find(x => x.timestamp === cts);
+      const id = 'b_' + date + '_' + amount + '_' + (normName(payer) || 'x');
+      const rec = { type: 'bank', date, amount, payer, customerTs: cts || '', customerName: c ? c.name : '', customerCar: c ? (c.carType || '') : '', createdAt: new Date().toISOString() };
+      await db.collection('payments').doc(id).set(rec);
+      const i = PAY.findIndex(x => x.id === id);
+      if (i >= 0) PAY[i] = Object.assign({ id }, rec); else PAY.push(Object.assign({ id }, rec));
+      saved.push(id);
+    }
+    PREVIEW = []; document.getElementById('smsText').value = '';
+    document.getElementById('payPanel').style.display = 'none';
+    toast(saved.length + '건 저장했습니다');
+    render();
+  } catch (e) { toast('저장 실패: ' + e.message); }
+  btn.disabled = false;
+}
+async function delPay(id){
+  if (!confirm('이 입금 기록을 삭제할까요?')) return;
+  try { await db.collection('payments').doc(id).delete(); PAY = PAY.filter(x => x.id !== id); toast('삭제했습니다'); render(); }
+  catch (e) { toast('삭제 실패: ' + e.message); }
+}
+function renderPay(){
+  const key = ymKey(viewY, viewM);
+  const mp = PAY.filter(p => String(p.date || '').slice(0, 7) === key).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const sum = mp.reduce((s, p) => s + (p.amount || 0), 0) / 10000;
+  const est = compute(viewY, viewM).rev;
+  const err = document.getElementById('payErr');
+  err.style.display = PAY_ERR ? 'block' : 'none'; err.textContent = PAY_ERR;
+  document.getElementById('payTotal').textContent = won(sum);
+  document.getElementById('payCmp').innerHTML = mp.length ? ('입금 ' + mp.length + '건<br>견적 매출 ' + won(est)) : '이 달 입금 기록 없음';
+  document.getElementById('payList').innerHTML = mp.length ? mp.map(p =>
+    '<div class="prow"><div class="w"><b>' + esc(p.payer || '입금자 미상') + (p.customerName ? ' → ' + esc(p.customerName) + ' · ' + esc(p.customerCar || '') : ' → (고객 미연결)') + '</b><span>' + esc(String(p.date).slice(5)) + '</span></div><div class="a">' + (p.amount || 0).toLocaleString() + '원</div><button class="x" data-id="' + esc(p.id) + '">✕</button></div>').join('')
+    : '<div class="empty">아직 기록이 없습니다</div>';
+  document.querySelectorAll('#payList .x').forEach(b => b.addEventListener('click', () => delPay(b.dataset.id)));
+}
 
 function pad(n){ return String(n).padStart(2,'0'); }
 function ymKey(y,m){ return y + '-' + pad(m); }
@@ -251,10 +396,17 @@ function render(){
     o.n++; if (isReserved(c) || isDone(c)) o.r++;
     if (isDone(c)) { o.d++; const p = parsePrice(c.estPrice); if (p) o.amt += p; }
   });
+  const payBy = {};
+  PAY.filter(p => String(p.date || '').slice(0, 7) === d.key).forEach(p => {
+    const c = ALL.find(x => x.timestamp === p.customerTs);
+    const s = (c && (c.source || '').trim()) || '(미기록)';
+    payBy[s] = (payBy[s] || 0) + (p.amount || 0) / 10000;
+    if (!g[s]) g[s] = { n: 0, r: 0, d: 0, amt: 0 };
+  });
   const sk = Object.keys(g).sort((a, b) => (a === '(미기록)') - (b === '(미기록)') || g[b].n - g[a].n);
   document.getElementById('srcTable').innerHTML = sk.length ?
-    '<table><tr><th>경로</th><th>문의</th><th>예약</th><th>완료</th><th>매출</th></tr>' + sk.map(s =>
-      '<tr><td class="src' + (s === '(미기록)' ? ' warn' : '') + '">' + esc(s) + '</td><td>' + g[s].n + '</td><td>' + g[s].r + '</td><td>' + g[s].d + '</td><td>' + (g[s].amt ? won(g[s].amt) : '-') + '</td></tr>').join('') + '</table>'
+    '<table><tr><th>경로</th><th>문의</th><th>예약</th><th>완료</th><th>견적매출</th><th>입금</th></tr>' + sk.map(s =>
+      '<tr><td class="src' + (s === '(미기록)' ? ' warn' : '') + '">' + esc(s) + '</td><td>' + g[s].n + '</td><td>' + g[s].r + '</td><td>' + g[s].d + '</td><td>' + (g[s].amt ? won(g[s].amt) : '-') + '</td><td>' + (payBy[s] ? won(payBy[s]) : '-') + '</td></tr>').join('') + '</table>'
     : '<div class="empty">이 달에 들어온 문의가 없습니다</div>';
 
   // 미기록 목록
@@ -267,6 +419,7 @@ function render(){
     : '<div class="empty">이 달 문의는 모두 경로가 기록되어 있습니다 👍</div>';
   document.querySelectorAll('#untagged select').forEach(sel => sel.addEventListener('change', onTag));
 
+  renderPay();
   const total = ALL.length, noDone = ALL.filter(c => !isDone(c)).length;
   document.getElementById('dataNote').textContent = '전체 고객 기록 ' + total + '건 중 시공 완료일이 있는 기록 ' + (total - noDone) + '건이 매출 집계에 쓰입니다.';
 }
@@ -296,9 +449,15 @@ async function onTag(e){
 async function load(){
   const snap = await db.collection('customers').get();
   ALL = []; snap.forEach(doc => ALL.push(doc.data()));
+  PAY = []; PAY_ERR = '';
+  try { const ps = await db.collection('payments').get(); ps.forEach(doc => PAY.push(Object.assign({ id: doc.id }, doc.data()))); }
+  catch (e) { PAY_ERR = '입금 기록을 불러오지 못했습니다: ' + e.message; }
   const now = new Date(); viewY = now.getFullYear(); viewM = now.getMonth() + 1;
   render();
 }
+document.getElementById('payOpen').onclick = () => { const p = document.getElementById('payPanel'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
+document.getElementById('payParse').onclick = doParse;
+document.getElementById('paySave').onclick = doSavePay;
 document.getElementById('prev').onclick = () => { viewM--; if (viewM === 0) { viewM = 12; viewY--; } render(); };
 document.getElementById('next').onclick = () => { viewM++; if (viewM === 13) { viewM = 1; viewY++; } render(); };
 
