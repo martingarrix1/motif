@@ -340,6 +340,7 @@ function doLogout() {
   <button onclick="showPage('leather',null)" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:none;background:none;cursor:pointer;font-family:inherit;color:#555;font-size:12px">🧴<span>가죽보증서</span></button>
   <button onclick="showPage('content-gen',null)" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:none;background:none;cursor:pointer;font-family:inherit;color:#555;font-size:12px">✨<span>콘텐츠생성</span></button>
   <button onclick="showPage('archive',null)" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:none;background:none;cursor:pointer;font-family:inherit;color:#555;font-size:12px">📚<span>콘텐츠</span></button>
+  <button onclick="location.href='dashboard.html'" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:none;background:none;cursor:pointer;font-family:inherit;color:#555;font-size:12px">📊<span>현황판</span></button>
 </div>
   <div style="padding:8px 12px;border-top:1px solid #eee">
     <button onclick="migrateDataToFirebase()" style="width:100%;padding:10px;background:#fff3e0;color:#e65100;border:1px solid #ffb74d;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">🚀 기존 시트 데이터 → Firebase 이사 (최초 1회)</button>
@@ -457,6 +458,11 @@ function doLogout() {
       <div class="form-group"><label>구분</label>
         <select id="status" style="color:#c62828;font-weight:700;border-color:#ffcdd2;background:#ffebee">
           <option value="">-</option><option>기록</option><option>상담</option><option value="예약">예약금</option><option value="예약안내">예약확정</option>
+        </select>
+      </div>
+      <div class="form-group"><label>유입경로</label>
+        <select id="source" style="width:100%;padding:clamp(10px,2.5vw,13px);border:1.5px solid #e8e8e8;border-radius:10px;font-size:clamp(13px,3.5vw,15px);background:#fafafa;font-family:inherit">
+          <option value="">-</option><option>네이버 블로그</option><option>검색(티스토리·워드프레스)</option><option>인스타그램</option><option>릴스·유튜브</option><option>카카오채널</option><option>네이버 톡톡·스마트스토어</option><option>지도(네이버·카카오)</option><option>지인 소개</option><option>재방문</option><option>기타</option>
         </select>
       </div>
       <div class="form-group"><label>특이사항</label><textarea id="note" placeholder="특이사항 입력"></textarea></div>
@@ -1337,7 +1343,7 @@ async function submitConsult() {
   const fuzzyNote = fuzzyResult.fuzzyNote;
   const finalNote = fuzzyNote ? (note ? note + ' / 입고 ' + fuzzyNote : '입고 ' + fuzzyNote) : note;
   const ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  const newCustomer = { timestamp: ts, name, phone, carType, category, summary, estPrice, status, note: finalNote, deposit, ppf: ppfText, etc: combinedM, tintF, tintS1, tintS2, tintR, tintSun, entryDate, blackbox, battery, doneDate: '' };
+  const newCustomer = { timestamp: ts, name, phone, carType, category, summary, estPrice, status, note: finalNote, deposit, ppf: ppfText, etc: combinedM, tintF, tintS1, tintS2, tintR, tintSun, entryDate, blackbox, battery, doneDate: '', source: (document.getElementById('source') ? document.getElementById('source').value : '') };
 
   // 알림톡 발송 여부 확인
   const sendAlimtalk = confirm(`📨 ${name} 고객님께 알림톡을 발송할까요?\n\n[확인] 발송 / [취소] 발송 안 함`);
@@ -1375,7 +1381,7 @@ async function submitConsult() {
 function resetForm() {
   ['carType','phone','estPrice','deposit','note','etcValue'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('name').value = 'VIP';  // 고객명은 기본 VIP로 되돌림
-  ['tintF','tintS1','tintS2','tintR','tintSun','blackbox','battery','status','entryDate','estPriceTag','entryDateFuzzy'].forEach(id => document.getElementById(id).value = '');
+  ['tintF','tintS1','tintS2','tintR','tintSun','blackbox','battery','status','entryDate','estPriceTag','entryDateFuzzy','source'].forEach(id => document.getElementById(id).value = '');
   const lbl = document.getElementById('entryDateFuzzyLabel');
   if (lbl) lbl.style.display = 'none';
   document.querySelectorAll('.check-item').forEach(el => { el.querySelector('input').checked = false; el.classList.remove('checked'); });
