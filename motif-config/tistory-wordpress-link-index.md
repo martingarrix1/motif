@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 229편 · 워드프레스 167편 · 마지막 갱신 2026-12-05 (매일 아침 자동 갱신)
+티스토리 230편 · 워드프레스 168편 · 마지막 갱신 2026-12-06 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -100,7 +100,8 @@
 - 26-04-18 | 전주 LX 썬팅 — 열차단 수치보다 먼저 확인해야 할 것들 | https://motif-jeonju.tistory.com/14 | 솔라가드 LX · 열차단·TSER · 내구성·보증
 - 26-03-29 | 전주썬팅 제니스 IR, 홈페이지 스펙이 말하지 않는 것 | https://motif-jeonju.tistory.com/2 | 제니스 IR · 농도 선택 · 열차단·TSER
 
-### 썬팅-농도·시야·법규 (15편)
+### 썬팅-농도·시야·법규 (16편)
+- 26-12-06 | 전주 블랙박스 교체. 문콕을 겪은 벤츠 AMG GT에 넥시안 360X와 에너팩을 장착했습니다 | https://motif-jeonju.tistory.com/231 | 벤츠 · 가격·비용 · 농도 선택
 - 26-12-01 | 썬팅 시인성. 같은 농도인데 밤길에서 느끼는 차이는 왜 클까요 | https://motif-jeonju.tistory.com/223 | 솔라가드 LX · 제니스 IR · 농도 선택 · 비교
 - 26-11-15 | 전주 솔라가드 LX 썬팅. 포드 레인저 랩터에 밝은 농도를 권한 이유 | https://motif-jeonju.tistory.com/194 | 솔라가드 LX · 농도 선택 · 가격·비용
 - 26-11-09 | 전주 썬팅, 블랙박스 화질이 걱정된다면 — 농도보다 먼저 볼 세 가지 | https://motif-jeonju.tistory.com/180 | 솔라가드 LX · 농도 선택 · 가격·비용
@@ -322,7 +323,8 @@
 - 26-06-20 | 솔라가드 퀀텀 Q&A | 풀메탈 반사필름의 원리·TSER 맹점·전파 간섭까지 | https://motif-jeonju.com/solargard-quantum-reflection/ | 퀀텀 · 열차단·TSER · 전파·하이패스
 - 26-06-10 | 전주썬팅 고를 때 열차단율만 보면 안 되는 이유 | 점검할 4가지 기준 | https://motif-jeonju.com/%ec%a0%84%ec%a3%bc%ec%8d%ac%ed%8c%85-%ea%b3%a0%eb%a5%bc-%eb%95%8c-%ec%97%b4%ec%b0%a8%eb%8b%a8%ec%9c%a8%eb%a7%8c-%eb%b3%b4%eb%a9%b4-%ec%95%88-%eb%90%98%eb%8a%94-%ec%9d%b4%ec%9c%a0-%ec%a0%90%ea%b2%80/ | 열차단·TSER
 
-### 썬팅-농도·시야·법규 (18편)
+### 썬팅-농도·시야·법규 (19편)
+- 26-12-06 | 블랙박스 교체 Q&A — 2채널 측면 공백 · 넥시안 360X 실내 카메라 · 주차 녹화 전원 | https://motif-jeonju.com/jeonju-dashcam-nexian-360x/
 - 26-12-01 | 썬팅 시인성 Q&A — 같은 농도에서 생기는 차이 · 헤이즈와 내부 반사 · 밝은 농도와 열차단 | https://motif-jeonju.com/jeonju-tinting-visibility-night/ | 농도 선택 · 열차단·TSER
 - 26-11-29 | 솔라가드 LX · VX · 제니스 IR 차이 Q&A — 유통 채널 · 농도 구성과 TSER · 보증 10년의 의미 · 내부 반사율 | https://motif-jeonju.com/jeonju-lx-vx-zenith-ir/ | 솔라가드 LX · 제니스 IR · 농도 선택 · 열차단·TSER
 - 26-11-23 | 겨울 썬팅 Q&A — 열차단 필름과 실내 온도 · 야간 시야 · 겨울 시공 | https://motif-jeonju.com/jeonju-tinting-winter-indoor-temp/ | 열차단·TSER · 야간 시야
