@@ -83,6 +83,7 @@ var scanImageMime = 'image/png';
 var displayCount = 30;          // 고객 목록 표시 개수
 var scanKind = '썬팅';           // 보증서 스캔 시공 종류
 var aiConsultData = {};         // AI 추출 상담 (docId -> data)
+const AI_SOURCES = ['네이버 블로그','검색(티스토리·워드프레스)','인스타그램','릴스·유튜브','카카오채널','네이버 톡톡·스마트스토어','지도(네이버·카카오)','지인 소개','재방문','기타'];
 var aiConsultEditState = {};    // AI 카드 편집 상태
 var aiConsultUnsubscribe = null; // AI 상담 구독 해제 함수
 var allCustomers = [];          // 고객 목록
@@ -6635,7 +6636,7 @@ function renderAICard(d) {
       </div>
       <div class="ai-card-customer">${esc(d.customerName || '이름미상')} <span style="font-size:12px;color:#888;font-weight:500">${esc(d.phoneNumber || '번호미상')}</span></div>
       <div class="ai-card-meta">${esc(d.recordedAtFormatted || '')}</div>
-      <div class="ai-card-body">${bodyHtml}</div>
+      <div class="ai-card-body">${bodyHtml}${(d.inflowChannel && d.inflowChannel !== '미확인') ? '<div class="ai-card-row"><span class="ai-card-row-label">유입</span><span class="ai-card-row-value">' + esc(d.inflowChannel) + (d.inflowNote ? ' · “' + esc(d.inflowNote) + '”' : '') + '</span></div>' : ''}</div>
       <div class="ai-transcript-toggle" onclick="toggleTranscript('${d.id}')">📝 통화 원문 보기</div>
       <div id="transcript-${d.id}" class="ai-transcript-box" style="display:none;">${esc(d.transcript || '')}</div>
       <div class="ai-card-actions">
@@ -6801,6 +6802,8 @@ function openAIConfirmForm(docId) {
   const fDate = _aiGuessDate(d.preferredDate);
   const rawDateHint = d.preferredDate ? '입력원문: "' + esc(d.preferredDate) + '"' : '';
   const fNote = d.note || '';
+  const fSrc = AI_SOURCES.indexOf((d.inflowChannel || '').trim()) >= 0 ? (d.inflowChannel || '').trim() : '';
+  const srcHint = d.inflowNote ? '통화 원문: "' + esc(d.inflowNote) + '"' : '';
 
   const popup = document.createElement('div');
   popup.id = 'ai-confirm-popup';
@@ -6823,6 +6826,12 @@ function openAIConfirmForm(docId) {
         '<div class="form-group"><label>예상견적 (만원)</label><input type="number" id="aicf-est" inputmode="numeric" value="' + esc(fEst) + '" placeholder="0"></div>' +
         '<div class="form-group"><label>입고희망일 ' + (rawDateHint ? '<span style="font-size:11px;color:#888;font-weight:400">' + rawDateHint + '</span>' : '') + '</label><input type="date" id="aicf-entryDate" value="' + fDate + '"></div>' +
         '<div class="form-group"><label>특이사항</label><textarea id="aicf-note" style="height:60px;resize:none">' + esc(fNote) + '</textarea></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title">유입경로 <span style="font-size:11px;color:' + (fSrc ? '#2e7d32' : '#e65100') + ';font-weight:400">' + (fSrc ? '✓ 통화에서 자동 인식' : '통화에서 안 나왔어요 · 아시면 선택') + '</span></div>' +
+        '<div class="form-group"><label>어떻게 알고 오셨나요 ' + (srcHint ? '<span style="font-size:11px;color:#888;font-weight:400">' + srcHint + '</span>' : '') + '</label>' +
+          '<select id="aicf-source" style="width:100%;padding:12px;border:1.5px solid #e8e8e8;border-radius:10px;background:#fafafa;font-family:inherit"><option value="">-</option>' + AI_SOURCES.map(function(x){ return '<option' + (x === fSrc ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+        '</div>' +
       '</div>' +
       '<div class="card">' +
         '<div class="card-title">구분 선택</div>' +
@@ -6863,6 +6872,8 @@ async function saveAIConfirmFormOnly(docId) {
   const est = (document.getElementById('aicf-est').value || '').trim();
   const entryDate = (document.getElementById('aicf-entryDate').value || '').trim();
   const note = (document.getElementById('aicf-note').value || '').trim();
+  const srcSel = document.getElementById('aicf-source');
+  const inflow = srcSel ? srcSel.value : '';
 
   const btn = document.getElementById('aicf-save-btn');
   btn.disabled = true; btn.textContent = '⏳ 저장 중...';
@@ -6875,7 +6886,8 @@ async function saveAIConfirmFormOnly(docId) {
     services: summary ? summary.split(',').map(s => s.trim()).filter(s => s) : [],
     estPrice: est ? (parseInt(est) * 10000) : null,
     preferredDate: entryDate || (d.preferredDate || ''),
-    note: note
+    note: note,
+    inflowChannel: inflow || (d.inflowChannel || '')
   };
 
   try {
@@ -6904,6 +6916,8 @@ async function submitAIConfirmForm(docId) {
   const entryDate = (document.getElementById('aicf-entryDate').value || '').trim();
   const note = (document.getElementById('aicf-note').value || '').trim();
   const status = document.getElementById('aicf-status').value;
+  const srcSel2 = document.getElementById('aicf-source');
+  const source = srcSel2 ? srcSel2.value : '';
 
   const sendAlimtalk = (status !== '기록');
   if (sendAlimtalk && !phone) {
@@ -6923,7 +6937,7 @@ async function submitAIConfirmForm(docId) {
       category, summary, estPrice: est, status,
       note, deposit: '', ppf: '', etc: '',
       tintF:'', tintS1:'', tintS2:'', tintR:'', tintSun:'',
-      entryDate, blackbox:'', battery:'', doneDate:''
+      entryDate, blackbox:'', battery:'', doneDate:'', source
     };
     try { await db.collection('customers').doc(ts).set(newCustomer); } catch(fe) {}
 
