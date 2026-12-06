@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224505714270",
-    "at": "2026-12-06T00:55:01Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -309,6 +306,14 @@
       "tistory": "https://motif-jeonju.tistory.com/230",
       "wordpress": "https://motif-jeonju.com/jeonju-tinting-durability-criteria/",
       "at": "2026-12-05",
+      "bing": true,
+      "google": "requested"
+    },
+    "224505714270": {
+      "title": "전주 블랙박스 교체. 문콕을 겪은 벤츠 AMG GT에 넥시안 360X와 에너팩을 장착했습니다",
+      "tistory": "https://motif-jeonju.tistory.com/231",
+      "wordpress": "https://motif-jeonju.com/jeonju-dashcam-nexian-360x/",
+      "at": "2026-12-06",
       "bing": true,
       "google": "requested"
     }
