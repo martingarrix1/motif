@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 230편 · 워드프레스 168편 · 마지막 갱신 2026-12-06 (매일 아침 자동 갱신)
+티스토리 231편 · 워드프레스 169편 · 마지막 갱신 2026-12-07 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -78,7 +78,8 @@
 - 26-04-16 | 전주썬팅 열차단, 세라믹이 좋다고요? — 작동 원리부터 다시 짚겠습니다 | https://motif-jeonju.tistory.com/11 | 솔라가드 LX · 열차단·TSER · 구조·기술
 - 26-04-06 | 세라믹 썬팅이 열에 약하다는 말 절반만 맞습니다 | https://motif-jeonju.tistory.com/9 | 솔라가드 LX · 제니스 IR · 구조·기술 · 열차단·TSER
 
-### 썬팅-수치·측정 (20편)
+### 썬팅-수치·측정 (21편)
+- 26-12-07 | 썬팅 적외선 차단율 99%. 전 영역을 차단한다는 뜻일까요 | https://motif-jeonju.tistory.com/232 | 솔라가드 LX · 제니스 IR · 열차단·TSER · 가격·비용
 - 26-12-02 | TSER 70%를 넘긴다는 저가 필름은 측정 기준부터 따져야 하는 이유 | https://motif-jeonju.tistory.com/225 | 솔라가드 LX · 제니스 IR · 열차단·TSER · 가격·비용
 - 26-11-30 | 전주 썬팅. 처음 보는 신생 필름의 높은 TSER 수치만 보고 골라도 괜찮을까요 | https://motif-jeonju.tistory.com/222 | 솔라가드 LX · S라인 · 열차단·TSER · 가격·비용
 - 26-11-23 | 전주 필랑트 썬팅 첫 신차에 솔라가드 LX 40% · 25%를 시공한 이야기 | https://motif-jeonju.tistory.com/212 | 솔라가드 LX · 가격·비용 · 농도 선택
@@ -323,7 +324,8 @@
 - 26-06-20 | 솔라가드 퀀텀 Q&A | 풀메탈 반사필름의 원리·TSER 맹점·전파 간섭까지 | https://motif-jeonju.com/solargard-quantum-reflection/ | 퀀텀 · 열차단·TSER · 전파·하이패스
 - 26-06-10 | 전주썬팅 고를 때 열차단율만 보면 안 되는 이유 | 점검할 4가지 기준 | https://motif-jeonju.com/%ec%a0%84%ec%a3%bc%ec%8d%ac%ed%8c%85-%ea%b3%a0%eb%a5%bc-%eb%95%8c-%ec%97%b4%ec%b0%a8%eb%8b%a8%ec%9c%a8%eb%a7%8c-%eb%b3%b4%eb%a9%b4-%ec%95%88-%eb%90%98%eb%8a%94-%ec%9d%b4%ec%9c%a0-%ec%a0%90%ea%b2%80/ | 열차단·TSER
 
-### 썬팅-농도·시야·법규 (19편)
+### 썬팅-농도·시야·법규 (20편)
+- 26-12-07 | 적외선 차단율 99% Q&A — 측정 파장 범위 · IRER과 TSER · 밝은 농도 비교 | https://motif-jeonju.com/jeonju-infrared-99-rejection/ | 농도 선택 · 열차단·TSER
 - 26-12-06 | 블랙박스 교체 Q&A — 2채널 측면 공백 · 넥시안 360X 실내 카메라 · 주차 녹화 전원 | https://motif-jeonju.com/jeonju-dashcam-nexian-360x/
 - 26-12-01 | 썬팅 시인성 Q&A — 같은 농도에서 생기는 차이 · 헤이즈와 내부 반사 · 밝은 농도와 열차단 | https://motif-jeonju.com/jeonju-tinting-visibility-night/ | 농도 선택 · 열차단·TSER
 - 26-11-29 | 솔라가드 LX · VX · 제니스 IR 차이 Q&A — 유통 채널 · 농도 구성과 TSER · 보증 10년의 의미 · 내부 반사율 | https://motif-jeonju.com/jeonju-lx-vx-zenith-ir/ | 솔라가드 LX · 제니스 IR · 농도 선택 · 열차단·TSER
