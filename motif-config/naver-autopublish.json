@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224509366063",
-    "at": "2026-12-09T01:08:34Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -334,6 +331,14 @@
       "wordpress": "https://motif-jeonju.com/jeonju-juniper-s3xy-dash-knob/",
       "at": "2026-12-08",
       "bing": false,
+      "google": "requested"
+    },
+    "224509366063": {
+      "title": "겨울철 히터와 열선 시트. 가죽 관리에 야와라를 권하는 이유는 무엇일까요",
+      "tistory": "https://motif-jeonju.tistory.com/234",
+      "wordpress": "https://motif-jeonju.com/jeonju-yawara-winter-leather/",
+      "at": "2026-12-09",
+      "bing": true,
       "google": "requested"
     }
   },
