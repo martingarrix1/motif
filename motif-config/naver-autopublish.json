@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224510677803",
-    "at": "2026-12-10T13:58:20Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -341,6 +338,14 @@
       "tistory": "https://motif-jeonju.tistory.com/234",
       "wordpress": "https://motif-jeonju.com/jeonju-yawara-winter-leather/",
       "at": "2026-12-09",
+      "bing": true,
+      "google": "requested"
+    },
+    "224510677803": {
+      "title": "전주 렌트카 썬팅. 내가 탈 차도 아닌데 솔라가드 S라인을 선택하신 이유",
+      "tistory": "https://motif-jeonju.tistory.com/235",
+      "wordpress": "https://motif-jeonju.com/jeonju-rental-car-s-line/",
+      "at": "2026-12-10",
       "bing": true,
       "google": "requested"
     }
