@@ -348,6 +348,15 @@
       "at": "2026-12-10",
       "bing": true,
       "google": "requested"
+    },
+    "224512255572": {
+      "title": "테슬라 출고일은 잡혔는데 신차패키지는 아직이라면?",
+      "tistory": "https://motif-jeonju.tistory.com/236",
+      "wordpress": "https://motif-jeonju.com/jeonju-tesla-delivery-date-package/",
+      "at": "2026-12-11",
+      "bing": true,
+      "google": "requested",
+      "note": "이전 작업에서 이미 두 채널 발행 · 색인 완료 · 중복 확인 후 기록만"
     }
   },
   "skipped": {}
