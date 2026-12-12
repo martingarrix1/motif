@@ -111,6 +111,10 @@ td.warn{color:#b45309}
   </div>
 
   <div class="card">
+    <h2>문의를 만든 글·영상</h2>
+    <div id="detailTable"></div>
+  </div>
+  <div class="card">
     <h2>유입경로 기록하기</h2>
     <div class="sub">경로가 비어 있는 문의입니다. 고르면 바로 저장되고 위 표에 반영됩니다.</div>
     <div id="untagged"></div>
@@ -141,7 +145,7 @@ const db = firebase.firestore();
 db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
 const auth = firebase.auth();
 
-const SOURCES = ['네이버 블로그','검색(티스토리·워드프레스)','인스타그램','릴스·유튜브','카카오채널','네이버 톡톡·스마트스토어','지도(네이버·카카오)','지인 소개','재방문','기타'];
+const SOURCES = ['네이버 블로그','검색(티스토리·워드프레스)','인스타그램','릴스·유튜브','카카오채널','네이버 톡톡·스마트스토어','지도(네이버·카카오)','홈페이지','쓰레드','AI 검색','지인 소개','재방문','기타'];
 const CATS = ['썬팅','PPF','가죽','유리막','전장','복합'];
 const CAT_LABEL = { '복합':'신차패키지' };
 
@@ -256,6 +260,19 @@ function render(){
     '<table><tr><th>경로</th><th>문의</th><th>예약</th><th>완료</th><th>매출</th></tr>' + sk.map(s =>
       '<tr><td class="src' + (s === '(미기록)' ? ' warn' : '') + '">' + esc(s) + '</td><td>' + g[s].n + '</td><td>' + g[s].r + '</td><td>' + g[s].d + '</td><td>' + (g[s].amt ? won(g[s].amt) : '-') + '</td></tr>').join('') + '</table>'
     : '<div class="empty">이 달에 들어온 문의가 없습니다</div>';
+
+  // 글·영상별 (견적 폼 꼬리표에서 자동 기록된 sourceDetail)
+  const dg = {};
+  d.inquiries.forEach(c => {
+    const k = (c.sourceDetail || '').trim(); if (!k) return;
+    const key = (c.source || '기타') + ' · ' + k;
+    const o = dg[key] = dg[key] || { n: 0, r: 0 };
+    o.n++; if (isReserved(c) || isDone(c)) o.r++;
+  });
+  const dk = Object.keys(dg).sort((a, b) => dg[b].n - dg[a].n).slice(0, 10);
+  document.getElementById('detailTable').innerHTML = dk.length ?
+    '<table><tr><th>글·영상</th><th>문의</th><th>예약</th></tr>' + dk.map(k => '<tr><td class="src">' + esc(k) + '</td><td>' + dg[k].n + '</td><td>' + dg[k].r + '</td></tr>').join('') + '</table>'
+    : '<div class="empty">아직 꼬리표 달린 링크로 들어온 문의가 없습니다</div>';
 
   // 미기록 목록
   const un = d.inquiries.filter(c => !(c.source || '').trim()).sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
