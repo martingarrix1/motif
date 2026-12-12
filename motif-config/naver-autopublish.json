@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224513466969",
-    "at": "2026-12-12T06:55:03Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -360,6 +357,14 @@
       "bing": true,
       "google": "requested",
       "note": "이전 작업에서 이미 두 채널 발행 · 색인 완료 · 중복 확인 후 기록만"
+    },
+    "224513466969": {
+      "title": "신차 출고 때 못 했던 PPF. 이미 타고 있는 차에 시공해도 괜찮을까요",
+      "tistory": "https://motif-jeonju.tistory.com/237",
+      "wordpress": "https://motif-jeonju.com/jeonju-ppf-after-delivery/",
+      "at": "2026-12-12",
+      "bing": true,
+      "google": "requested"
     }
   },
   "skipped": {}
