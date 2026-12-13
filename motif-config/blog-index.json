@@ -2,6 +2,51 @@
 "naver": [
 {
 "ch": "naver",
+"url": "https://blog.naver.com/12rrrryn/224514243409",
+"id": "224514243409",
+"date": "2026-12-13",
+"title": "썬팅 농도. 부부가 함께 운전하는 차라면 누구에게 맞추어야 할까요?",
+"category": "썬팅",
+"heads": [
+"누가 더 많이 운전하는지가 기준일까요?",
+"좋은 필름이면 어둡게 해도 잘 보이지 않을까요?",
+"무엇부터 살펴봐야 할까",
+"사생활보호는 어느 정도까지 고려할 수 있을까요?",
+"밝게 하면 열차단이 아쉽지 않을까요?",
+"무엇이 효율을 높이는 선택일까요?"
+],
+"summary": "※ AI로 제작한 참고 이미지입니다. 실제 고객·시공 사례나 특정 필름의 성능 비교 사진이 아닙니다. 필름을 결정하는 것보다 농도를 고르는 과정에서 오히려 더 오래 고민하시는 경우가 있습니다.",
+"chars": 4273,
+"links": [
+"224360280045",
+"224469188305",
+"224494905501"
+],
+"hashtags": [
+"썬팅농도",
+"썬팅시인성",
+"야간운전",
+"솔라가드LX",
+"전주모티프"
+],
+"section": "썬팅-농도·시야·법규",
+"work": [
+"썬팅"
+],
+"product": [
+"솔라가드 LX",
+"제니스 IR"
+],
+"car": [],
+"brand": [],
+"topic": [
+"농도 선택",
+"야간 시야",
+"비교"
+]
+},
+{
+"ch": "naver",
 "url": "https://blog.naver.com/12rrrryn/224513466969",
 "id": "224513466969",
 "date": "2026-12-12",
@@ -13368,6 +13413,54 @@
 "tistory": [
 {
 "ch": "tistory",
+"url": "https://motif-jeonju.tistory.com/237",
+"id": "237",
+"date": "2026-12-12",
+"title": "신차 출고 때 못 했던 PPF. 이미 타고 있는 차에 시공해도 괜찮을까요",
+"category": "",
+"heads": [
+"신차 출고 때 못 했던 PPF. 이미 타고 있는 차에 시공해도 괜찮을까요",
+"잔스크래치가 있으면 시공해도 그대로 보일까",
+"본넷에 찍힌 스톤칩은 이야기가 다릅니다",
+"이미 돌 자국이 있는데도 권하는 이유는 무엇일까",
+"전체 시공까지 해야 의미가 있을까",
+"지금 시공해서 얼마나 만족하실 수 있을까",
+"자주 묻는 질문",
+"견적 · 진단 · 상담 바로가기"
+],
+"summary": "신차 출고 때 못 했던 PPF.",
+"chars": 4536,
+"links": [
+"jeonju-ppf-after-delivery"
+],
+"hashtags": [
+"PPF시공범위",
+"PPF잔스크래치",
+"PPF프런트패키지",
+"본넷PPF",
+"스톤칩",
+"엑스펠ppf",
+"전주ppf",
+"전주모티프",
+"중고차PPF",
+"출고후PPF"
+],
+"section": "PPF·랩핑",
+"work": [
+"PPF"
+],
+"product": [
+"엑스펠"
+],
+"car": [],
+"brand": [],
+"topic": [
+"가격·비용",
+"시공 후 관리"
+]
+},
+{
+"ch": "tistory",
 "url": "https://motif-jeonju.tistory.com/236",
 "id": "236",
 "date": "2026-12-11",
@@ -25072,6 +25165,28 @@
 }
 ],
 "wordpress": [
+{
+"ch": "wordpress",
+"url": "https://motif-jeonju.com/jeonju-ppf-after-delivery/",
+"id": "2305",
+"slug": "jeonju-ppf-after-delivery",
+"date": "2026-12-12",
+"title": "출고 후 PPF 시공 Q&A — 잔스크래치와 스톤칩 · 본넷 한 장부터 · 프런트 패키지",
+"category": "",
+"heads": [],
+"summary": "출고 후 PPF 시공 Q&A. 이미 운행 중인 차에도 시공이 가능한지 잔스크래치와 스톤칩이 어떻게 달라지는지 본넷 한 장부터 프런트 패키지까지 범위를 정하는 기준을 정리했습니다.",
+"chars": 0,
+"links": [],
+"hashtags": [],
+"section": "PPF·랩핑",
+"work": [
+"PPF"
+],
+"product": [],
+"car": [],
+"brand": [],
+"topic": []
+},
 {
 "ch": "wordpress",
 "url": "https://motif-jeonju.com/jeonju-tesla-delivery-date-package/",
