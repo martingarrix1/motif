@@ -1145,7 +1145,13 @@ async function updateCustomerInFirebase(timestamp, updates) {
     try {
       const snap = await db.collection('customers')
         .where('name','==',c.name).where('carType','==',c.carType).get();
-      snap.forEach(doc => { if (!refs.some(r => r.path === doc.ref.path)) refs.push(doc.ref); });
+      // 2026-12-13: 이름이 대부분 VIP라 이름+차종만 같으면 다른 손님 기록까지 지워졌음 → 번호(뒤 8자리)도 같을 때만
+      const p8 = v => String(v || '').replace(/[^0-9]/g, '').slice(-8);
+      snap.forEach(doc => {
+        if (refs.some(r => r.path === doc.ref.path)) return;
+        if (p8(c.phone).length === 8 && p8(doc.data().phone) !== p8(c.phone)) return;
+        refs.push(doc.ref);
+      });
     } catch(e) {}
   }
   for (const ref of refs) { try { await ref.delete(); } catch(e) {} }
@@ -1539,6 +1545,7 @@ function renderCustomers(data) {
           <option value="예약" ${c.status==='예약'?'selected':''}>예약금</option>
           <option value="예약안내" ${c.status==='예약안내'?'selected':''}>예약확정</option>
           <option value="상담진행" ${c.status==='상담진행'?'selected':''}>상담진행</option>
+          <option value="완료" ${c.status==='완료'?'selected':''}>완료</option>
         </select>
         <select onchange="updateCustomerField('${c.timestamp}','resend',this.value)"
           style="flex:1;font-size:clamp(13px,3.5vw,15px);border:1px solid #ddd;border-radius:8px;padding:8px;font-weight:600;background:${c.resend?'#e8f5e9':'#f5f5f5'};color:${c.resend?'#2e7d32':'#999'}">
@@ -2801,6 +2808,7 @@ function openCalendarCustomerEdit(timestamp) {
             <option value="예약" ${c.status==='예약'?'selected':''}>예약금</option>
             <option value="예약안내" ${c.status==='예약안내'?'selected':''}>예약확정</option>
             <option value="상담진행" ${c.status==='상담진행'?'selected':''}>상담진행</option>
+            <option value="완료" ${c.status==='완료'?'selected':''}>완료</option>
           </select>
         </div>
         <div class="form-group"><label>특이사항</label><textarea id="ce-note" style="height:80px;resize:none">${c.note||''}</textarea></div>
@@ -4404,6 +4412,49 @@ function renderScanForm(d) {
     '<button class="btn btn-primary" id="sc-send-btn" onclick="submitScanDone()">📨 시공완료 알림톡 발송</button>';
 }
 
+// 2026-12-13: 보증서 스캔 때 같은 손님의 통화 상담·네이버 예약을 전화번호(와 날짜)로 찾기
+async function _scanFindLinks(name, digits, date) {
+  const out = {};
+  const p8 = v => String(v || '').replace(/[^0-9]/g, '').slice(-8);
+  // 통화 상담(consultations): 같은 번호의 가장 최근 상담
+  if (digits.length >= 10) {
+    const d11 = digits.startsWith('0') ? digits : '0' + digits;
+    const dash = d11.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+    try {
+      const snap = await db.collection('consultations').where('phoneNumber', 'in', [dash, d11]).get();
+      let best = null;
+      snap.forEach(doc => {
+        const x = doc.data(); const t = x.recordedAt && x.recordedAt.toMillis ? x.recordedAt.toMillis() : 0;
+        if (!best || t > best.t) best = { id: doc.id, t, ch: x.inflowChannel || '' };
+      });
+      if (best) {
+        out.consult = best;
+        if (best.ch && best.ch !== '미확인') out.source = best.ch;
+      }
+    } catch(e) { console.warn('[스캔] 통화 상담 찾기 경고', e); }
+  }
+  // 네이버 예약: 번호가 아직 없는 예약 중 시공일(당일~3일 전 입고) — 이름이 있으면 이름으로, 없으면 그날 예약이 하나뿐일 때만
+  const day = s => { const t = Date.parse(String(s || '').slice(0, 10)); return isNaN(t) ? null : t; };
+  const dt = day(date);
+  if (dt !== null) {
+    try {
+      const bs = await db.collection('customers').where('source', '==', '네이버 예약').get();
+      const cands = [];
+      bs.forEach(doc => {
+        const c = doc.data(); const e = day(c.entryDate);
+        if (p8(c.phone).length < 8 && (c.status === '예약안내' || c.status === '예약') && e !== null && e <= dt && dt - e <= 3 * 86400000)
+          cands.push({ id: doc.id, name: c.name || '', carType: c.carType || '', e });
+      });
+      let pick = null;
+      const nm = String(name || '').trim();
+      if (nm && !/^vip$/i.test(nm)) pick = cands.find(c => String(c.name).trim() === nm) || null;
+      if (!pick) { const sameDay = cands.filter(c => c.e === dt); if (sameDay.length === 1) pick = sameDay[0]; }
+      if (pick) out.booking = { id: pick.id, carType: pick.carType };
+    } catch(e) { console.warn('[스캔] 네이버 예약 찾기 경고', e); }
+  }
+  return out;
+}
+
 async function submitScanDone() {
   const name = (document.getElementById('sc-name').value || '').trim() || 'VIP';
   const phone = (document.getElementById('sc-phone').value || '').trim();
@@ -4420,11 +4471,14 @@ async function submitScanDone() {
   btn.disabled = true; btn.textContent = '⏳ 처리 중...';
 
   try {
-    // 1) 기존 고객 찾기 (번호 뒷자리로)
-    const digits = phone.replace(/-/g, '');
-    let matched = allCustomers.find(c =>
-      (c.phone || '').replace(/-/g, '').slice(-8) === digits.slice(-8)
-    );
+    // 1) 기존 고객 찾기 (번호 뒤 8자리) — 아직 시공 완료일이 없는 가장 최근 기록을 고름.
+    //    이미 완료된 기록만 있으면 재방문으로 보고 새 기록을 만듦 (예전 완료일을 덮어쓰지 않도록).
+    const digits = phone.replace(/[^0-9]/g, '');
+    const p8 = v => String(v || '').replace(/[^0-9]/g, '').slice(-8);
+    const samePhone = allCustomers.filter(c => p8(c.phone) === digits.slice(-8));
+    let matched = samePhone.find(c => !String(c.doneDate || '').trim());
+    let link = {};
+    try { link = await _scanFindLinks(name, digits, date); } catch(le) { console.warn('[스캔] 연결 찾기 경고', le); }
 
     // 2) 시공완료일 저장 (기존 고객이면 그 고객에, 없으면 새로 등록)
     if (matched) {
@@ -4439,9 +4493,14 @@ async function submitScanDone() {
       // 캘린더에 뜨도록 입고예정일도 시공일자로 갱신
       try {
         await apiPost({ action: 'updateCustomerField', timestamp: matched.timestamp, field: 'entryDate', value: date });
-        await updateCustomerInFirebase(matched.timestamp, { entryDate: date, doneDate: date });
-        matched.entryDate = date;
-        matched.doneDate = date;
+        // 이 고객 문서만 바로 고침 (예전 방식은 이름+차종이 같은 다른 VIP 기록까지 지울 수 있었음)
+        const upd = { entryDate: date, doneDate: date, status: '완료' };
+        if (link.consult && !matched.linkedConsultId) upd.linkedConsultId = link.consult.id;
+        if (link.booking) upd.linkedBookingId = link.booking.id;
+        const refs = await findCustomerDocs(matched.timestamp);
+        for (const ref of refs) { await ref.update(upd); }
+        if (!refs.length) await db.collection('customers').doc(matched.timestamp.replace(/[^0-9a-zA-Z]/g, '_')).set({ ...matched, ...upd }, { merge: true });
+        Object.assign(matched, upd);
       } catch(ue) { console.warn('[스캔] 입고일 갱신 경고', ue); }
     } else {
       // 신규: 고객 등록 + 시공완료
@@ -4451,14 +4510,17 @@ async function submitScanDone() {
       try {
         await db.collection('customers').doc(ts.replace(/[^0-9a-zA-Z]/g, '_')).set({
           timestamp: ts, name: name, phone: phone, carType: carType,
-          category: scanKind, summary: film, estPrice: price, status: '',
+          category: scanKind, summary: film, estPrice: price, status: '완료',
           note: '보증서 스캔 등록 / 차량번호 ' + carNum, deposit: '',
           ppf: '', etc: '', tintF: '', tintS1: '', tintS2: '', tintR: '', tintSun: '',
-          entryDate: date, blackbox: '', battery: '', doneDate: date
+          entryDate: date, blackbox: '', battery: '', doneDate: date,
+          ...(link.consult ? { linkedConsultId: link.consult.id } : {}),
+          ...(link.booking ? { linkedBookingId: link.booking.id } : {}),
+          ...(link.source ? { source: link.source, sourceDetail: '통화 상담에서 확인' } : {})
         });
         allCustomers.unshift({
           timestamp: ts, name: name, phone: phone, carType: carType,
-          category: scanKind, summary: film, estPrice: price, status: '',
+          category: scanKind, summary: film, estPrice: price, status: '완료',
           note: '', deposit: '', entryDate: date, doneDate: date
         });
       } catch(fe) { console.warn('[스캔] Firebase 저장 경고', fe); }
@@ -4476,6 +4538,16 @@ async function submitScanDone() {
         timestamp: '', name, carType, phone, category: scanKind,
         summary: film, estPrice: price, doneDate: date
       });
+    }
+
+    // 2-1) 같은 날 네이버 예약 기록에 이 손님 번호를 붙이고 완료로 표시 (시공 기록과 같은 고객으로 묶임)
+    if (link.booking) {
+      try {
+        await db.collection('customers').doc(link.booking.id).update({
+          phone: phone, status: '완료', carType: link.booking.carType || carType,
+          matchNote: '보증서 스캔(' + date + ') 때 이 번호로 연결'
+        });
+      } catch(be) { console.warn('[스캔] 예약 연결 경고', be); }
     }
 
     // 3) 시공완료 알림톡 발송
