@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>MOTIF 통화</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#f4f5f7;color:#1c1c1e;padding-bottom:60px}
+.top{position:sticky;top:0;z-index:10;background:#111;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.top h1{font-size:17px;font-weight:700}
+.top a{color:#9aa0a6;font-size:13px;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.daynav{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 10px}
+.daynav button{border:none;background:#fff;width:40px;height:40px;border-radius:20px;font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.12);cursor:pointer}
+.daynav .d{font-size:18px;font-weight:700;min-width:150px;text-align:center}
+.daynav .today{width:auto;padding:0 14px;font-size:13px;font-weight:600}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.strip .c{flex:0 0 auto;min-width:52px;background:#fff;border-radius:12px;padding:7px 6px;text-align:center;font-size:11px;color:#6b7280;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
+.strip .c b{display:block;font-size:15px;color:#111;margin-top:2px}
+.strip .c.on{background:#2563eb;color:#dbe6ff}
+.strip .c.on b{color:#fff}
+.tabs{display:flex;background:#e5e7eb;border-radius:12px;padding:3px;margin-bottom:12px}
+.tabs button{flex:1;border:none;background:none;padding:10px 4px;border-radius:9px;font-size:14px;font-weight:600;color:#4b5563;font-family:inherit;cursor:pointer}
+.tabs button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tabs button i{font-style:normal;font-size:12px;color:#2563eb;margin-left:3px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card.done{opacity:.55}
+.row1{display:flex;align-items:center;gap:8px}
+.row1 .t{font-size:12px;color:#6b7280;flex-shrink:0;width:40px}
+.row1 .nm{flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;flex-shrink:0}
+.b-res{background:#dbeafe;color:#1d4ed8}
+.b-con{background:#f3f4f6;color:#374151}
+.b-old{background:#fef3c7;color:#92400e}
+.entry{margin-top:8px;font-size:14px;font-weight:700;color:#1d4ed8}
+.entry.fz{color:#b45309}
+.sum{margin-top:6px;font-size:14px;line-height:1.55;color:#1f2937}
+.meta{margin-top:6px;font-size:12px;color:#6b7280;display:flex;flex-wrap:wrap;gap:4px 10px}
+.full{display:none;margin-top:10px;padding-top:10px;border-top:1px solid #f1f2f4;font-size:13px;line-height:1.6;color:#374151;white-space:pre-wrap}
+.card.open .full{display:block}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts a,.acts button{flex:1;text-align:center;padding:9px 0;border-radius:9px;border:1px solid #e5e7eb;background:#fafafa;font-size:13px;color:#111;text-decoration:none;font-family:inherit;cursor:pointer}
+.acts .ok{background:#111;color:#fff;border-color:#111}
+.card.done .acts .ok{background:#fff;color:#111;border-color:#d1d5db}
+.list .li{display:flex;gap:10px;padding:11px 2px;border-bottom:1px solid #eceef1;font-size:13.5px;cursor:pointer}
+.list .li .t{width:40px;color:#6b7280;flex-shrink:0;font-size:12px;padding-top:1px}
+.list .li .bd{flex:1;min-width:0}
+.list .li .bd b{font-size:14px}
+.list .li .bd span{display:block;color:#4b5563;margin-top:2px;line-height:1.45}
+.list .li .bd .full{white-space:pre-wrap}
+.list .li.open .full{display:block}
+.empty{padding:34px 0;text-align:center;color:#9ca3af;font-size:13.5px}
+#gate{display:none;text-align:center;padding:90px 24px}
+#gate a{display:inline-block;margin-top:14px;padding:12px 22px;background:#111;color:#fff;border-radius:10px;text-decoration:none;font-size:14px}
+#app{display:none}
+.note{font-size:11.5px;color:#9ca3af;line-height:1.6;margin-top:10px;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="top"><h1>📞 통화</h1><a href="index.html">← CRM</a></div>
+
+<div id="gate">
+  <div style="font-size:15px;line-height:1.7">CRM에 로그인된 상태에서만 볼 수 있습니다.<br>CRM에서 로그인한 뒤 다시 열어주세요.</div>
+  <a href="index.html">CRM으로 이동</a>
+</div>
+
+<div id="app" class="wrap">
+  <div class="daynav">
+    <button id="prev" aria-label="전날">◀</button>
+    <div class="d" id="dlabel"></div>
+    <button id="next" aria-label="다음날">▶</button>
+    <button id="today" class="today">오늘</button>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="tabs">
+    <button data-t="res">예약<i id="n-res"></i></button>
+    <button data-t="con">상담<i id="n-con"></i></button>
+    <button data-t="all">통화 기록<i id="n-all"></i></button>
+  </div>
+  <div id="list"></div>
+  <div class="note">일 관련 통화만 모았습니다. 예약은 통화에서 입고·방문 날짜가 잡힌 것, 상담은 문의·견적·AS 통화입니다. 통화가 끝나고 5분 안에 들어옵니다.</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDjB5b6T5m-xTIyTUbGK0QCe5hEr9kZDR4",
+  authDomain: "motif-crm.firebaseapp.com",
+  projectId: "motif-crm",
+  storageBucket: "motif-crm.firebasestorage.app",
+  messagingSenderId: "339614788624",
+  appId: "1:339614788624:web:2e697521ba5cd133172e95"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+const auth = firebase.auth();
+const FP = firebase.firestore.FieldPath.documentId();
+const WD = '일월화수목금토';
+const SKIP = /개인|스팸|광고|무관/;
+
+let day = new Date(); day.setHours(0,0,0,0);
+let tab = 'res';
+let CALLS = [];
+let unsub = null;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function ymd(d){ return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()); }
+function label(d){ return (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function phoneFmt(p){ const d = String(p||'').replace(/\D/g,''); if (d.length === 11) return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); if (d.length === 10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6); return p || ''; }
+function timeOf(id){ return id.slice(8,10) + ':' + id.slice(10,12); }
+function entryLabel(s){ const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; const d = new Date(+m[1], +m[2]-1, +m[3]); return (d.getMonth()+1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
+function kindOf(c){ return c.callKind === '예약' ? 'res' : 'con'; }
+function summaryOf(c){ return c.shortSummary || c.note || c.inquiry || c.services || '요약 없음'; }
+function isWork(c){ return !SKIP.test(String(c.category||'')) && !!(c.shortSummary || c.note || c.inquiry || c.services || c.preferredDate); }
+
+function card(c){
+  const k = kindOf(c), old = c.category === '기존고객';
+  const nm = c.customerName || phoneFmt(c.phoneNumber) || '이름 없음';
+  let h = '<div class="card' + (c.reviewed ? ' done' : '') + '" data-id="' + c.id + '">';
+  h += '<div class="row1"><span class="t">' + timeOf(c.id) + '</span><span class="nm">' + esc(nm) + '</span>';
+  if (old) h += '<span class="badge b-old">기존고객</span>';
+  h += '<span class="badge ' + (k === 'res' ? 'b-res">예약' : 'b-con">상담') + '</span></div>';
+  if (k === 'res' && c.callEntryDate) h += '<div class="entry' + (c.callEntryFuzzy ? ' fz' : '') + '">' + entryLabel(c.callEntryDate) + (c.callEntryFuzzy ? ' 무렵 · 확인 필요' : ' 입고·방문') + ' <span style="font-weight:400;color:#6b7280;font-size:12px">"' + esc(c.preferredDate) + '"</span></div>';
+  h += '<div class="sum">' + esc(summaryOf(c)) + '</div>';
+  const meta = [];
+  if (c.carType) meta.push('🚗 ' + c.carType);
+  if (c.services) meta.push('🛠 ' + c.services);
+  if (c.estPrice) meta.push('💰 ' + (Number(c.estPrice) >= 10000 ? Math.round(Number(c.estPrice)/10000).toLocaleString() + '만원' : c.estPrice));
+  if (meta.length) h += '<div class="meta">' + meta.map(esc).join('<span></span>') + '</div>';
+  if (c.note && c.note !== summaryOf(c)) h += '<div class="full">' + esc(c.note) + '</div>';
+  h += '<div class="acts">';
+  if (c.phoneNumber) h += '<a href="tel:' + String(c.phoneNumber).replace(/\D/g,'') + '">전화</a>';
+  if (c.note && c.note !== summaryOf(c)) h += '<button data-a="more">자세히</button>';
+  h += '<button class="ok" data-a="ok">' + (c.reviewed ? '확인함 ✓' : '확인') + '</button></div></div>';
+  return h;
+}
+function line(c){
+  const nm = c.customerName || phoneFmt(c.phoneNumber) || '이름 없음';
+  const k = kindOf(c);
+  return '<div class="li" data-id="' + c.id + '"><div class="t">' + timeOf(c.id) + '</div><div class="bd"><b>' + esc(nm) + '</b> <span class="badge ' + (k === 'res' ? 'b-res">예약' : 'b-con">상담') + '</span>'
+    + '<span>' + esc(summaryOf(c)) + '</span>' + (c.note && c.note !== summaryOf(c) ? '<span class="full">' + esc(c.note) + '</span>' : '') + '</div></div>';
+}
+
+function render(){
+  document.getElementById('dlabel').textContent = label(day);
+  const work = CALLS.filter(isWork);
+  const res = work.filter(c => kindOf(c) === 'res'), con = work.filter(c => kindOf(c) === 'con');
+  document.getElementById('n-res').textContent = res.length || '';
+  document.getElementById('n-con').textContent = con.length || '';
+  document.getElementById('n-all').textContent = work.length || '';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  const el = document.getElementById('list');
+  if (tab === 'all') {
+    el.innerHTML = work.length ? '<div class="card list">' + work.map(line).join('') + '</div>' : '<div class="empty">이날 일 관련 통화가 없습니다</div>';
+  } else {
+    const arr = tab === 'res' ? res : con;
+    el.innerHTML = arr.length ? arr.map(card).join('') : '<div class="empty">이날 ' + (tab === 'res' ? '예약' : '상담') + ' 통화가 없습니다</div>';
+  }
+}
+
+function load(){
+  if (unsub) unsub();
+  const a = ymd(day);
+  CALLS = []; render();
+  unsub = db.collection('consultations').where(FP, '>=', a).where(FP, '<', a + '').onSnapshot(snap => {
+    CALLS = []; snap.forEach(d => CALLS.push(Object.assign({ id: d.id }, d.data())));
+    CALLS.sort((x, y) => x.id < y.id ? 1 : -1);
+    render();
+  }, err => { document.getElementById('list').innerHTML = '<div class="empty">불러오기 실패: ' + esc(err.message) + '</div>'; });
+  strip();
+}
+
+async function strip(){
+  const el = document.getElementById('strip');
+  const end = new Date(); end.setHours(0,0,0,0);
+  const start = new Date(end); start.setDate(start.getDate() - 13);
+  try {
+    const snap = await db.collection('consultations').where(FP, '>=', ymd(start)).get();
+    const cnt = {}; snap.forEach(d => { const x = d.data(); if (isWork(x)) { const k = d.id.slice(0,8); cnt[k] = (cnt[k]||0) + 1; } });
+    let h = '';
+    for (let i = 0; i < 14; i++) { const d = new Date(end); d.setDate(end.getDate() - i); const k = ymd(d);
+      h += '<div class="c' + (k === ymd(day) ? ' on' : '') + '" data-k="' + k + '">' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + WD[d.getDay()] + '<b>' + (cnt[k] || 0) + '</b></div>'; }
+    el.innerHTML = h;
+  } catch (e) { el.innerHTML = ''; }
+}
+
+document.getElementById('strip').onclick = e => { const c = e.target.closest('.c'); if (!c) return; const k = c.dataset.k; day = new Date(+k.slice(0,4), +k.slice(4,6)-1, +k.slice(6,8)); load(); };
+document.getElementById('prev').onclick = () => { day.setDate(day.getDate() - 1); load(); };
+document.getElementById('next').onclick = () => { day.setDate(day.getDate() + 1); load(); };
+document.getElementById('today').onclick = () => { day = new Date(); day.setHours(0,0,0,0); load(); };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+document.getElementById('list').onclick = async e => {
+  const li = e.target.closest('.li'); if (li) { li.classList.toggle('open'); return; }
+  const btn = e.target.closest('button'); const cd = e.target.closest('.card'); if (!btn || !cd) return;
+  if (btn.dataset.a === 'more') { cd.classList.toggle('open'); btn.textContent = cd.classList.contains('open') ? '접기' : '자세히'; return; }
+  if (btn.dataset.a === 'ok') {
+    const c = CALLS.find(x => x.id === cd.dataset.id); if (!c) return;
+    btn.disabled = true;
+    try { await db.collection('consultations').doc(c.id).set({ reviewed: !c.reviewed }, { merge: true }); }
+    catch (err) { btn.disabled = false; alert('저장 실패: ' + err.message); }
+  }
+};
+
+auth.onAuthStateChanged(user => {
+  if (user) { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; load(); }
+  else { document.getElementById('app').style.display = 'none'; document.getElementById('gate').style.display = 'block'; }
+});
+</script>
+</body>
+</html>
