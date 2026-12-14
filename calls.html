@@ -48,8 +48,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sa
 .list .li .t{width:40px;color:#6b7280;flex-shrink:0;font-size:12px;padding-top:1px}
 .list .li .bd{flex:1;min-width:0}
 .list .li .bd b{font-size:14px}
-.list .li .bd span{display:block;color:#4b5563;margin-top:2px;line-height:1.45}
-.list .li .bd .full{white-space:pre-wrap}
+.list .li .bd .s{display:block;color:#4b5563;margin-top:3px;line-height:1.45}
+.list .li .bd .badge{margin-left:4px;vertical-align:1px}
+.list .li .bd .e{color:#1d4ed8;font-weight:600;font-size:12.5px;margin-left:4px}
+.list .li .bd .full{white-space:pre-wrap;margin-top:6px;padding-top:6px;border-top:1px dashed #e5e7eb;border-bottom:0;font-size:12.5px}
 .list .li.open .full{display:block}
 .empty{padding:34px 0;text-align:center;color:#9ca3af;font-size:13.5px}
 #gate{display:none;text-align:center;padding:90px 24px}
@@ -144,7 +146,8 @@ function line(c){
   const nm = c.customerName || phoneFmt(c.phoneNumber) || '이름 없음';
   const k = kindOf(c);
   return '<div class="li" data-id="' + c.id + '"><div class="t">' + timeOf(c.id) + '</div><div class="bd"><b>' + esc(nm) + '</b> <span class="badge ' + (k === 'res' ? 'b-res">예약' : 'b-con">상담') + '</span>'
-    + '<span>' + esc(summaryOf(c)) + '</span>' + (c.note && c.note !== summaryOf(c) ? '<span class="full">' + esc(c.note) + '</span>' : '') + '</div></div>';
+    + (k === 'res' && c.callEntryDate ? '<span class="e">' + entryLabel(c.callEntryDate) + (c.callEntryFuzzy ? ' 확인 필요' : '') + '</span>' : '')
+    + '<span class="s">' + esc(summaryOf(c)) + '</span>' + (c.note && c.note !== summaryOf(c) ? '<span class="s full">' + esc(c.note) + '</span>' : '') + '</div></div>';
 }
 
 function render(){
