@@ -1156,16 +1156,16 @@ async function updateCustomerInFirebase(timestamp, updates) {
 // allCustomers / allAftercare / allReservations 는 최상단에서 var로 선언됨
 
 const _deletedKeys = new Set();
-function markDeleted(c) {
-  _deletedKeys.add((c.name||'') + '_' + (c.carType||'') + '_' + (c.phone||''));
+function customerRecordKey(c){
+  return c.voiceRecordId?'voice:'+c.voiceRecordId:JSON.stringify([c.timestamp,c.name,c.carType,c.phone]);
 }
-function isDeleted(c) {
-  return _deletedKeys.has((c.name||'') + '_' + (c.carType||'') + '_' + (c.phone||''));
-}
+function markDeleted(c){_deletedKeys.add(customerRecordKey(c));}
+function isDeleted(c){return _deletedKeys.has(customerRecordKey(c));}
 
 // 실시간 구독은 로그인 인증 완료 후 시작 (폰에서 인증 전 등록 시 캘린더가 빈 채로 남던 문제 방지)
 let _subscriptionsStarted = false;
 let crmSubs=[];
+
 function stopCrmSubscriptions(){
   crmSubs.splice(0).forEach(fn=>fn());_subscriptionsStarted=false;
   allCustomers=[];allReservations=[];
@@ -1404,7 +1404,7 @@ async function loadCustomers() {
   try {
     const snapshot = await db.collection('customers').get();
     allCustomers = [];
-    snapshot.forEach(doc => { allCustomers.push(doc.data()); });
+    snapshot.forEach(doc => { if(!isDeleted(doc.data()))allCustomers.push(doc.data()); });
     allCustomers.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
     displayCount = 30;
     renderCustomers(allCustomers);
@@ -1481,7 +1481,7 @@ function renderCustomers(data) {
   const todaySeen = new Set();
   const todayCustomers = sorted.filter(c => {
     if (c.entryDate !== todayStr) return false;
-    const key = (c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
+    const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
     if (todaySeen.has(key)) return false;
     todaySeen.add(key);
     return true;
@@ -1509,17 +1509,17 @@ function renderCustomers(data) {
 
   const seenMap = {};
   sorted.forEach(c => {
-    const key = (c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
+    const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
     if (!seenMap[key] || (c.timestamp||'') > (seenMap[key].timestamp||'')) {
       seenMap[key] = c;
     }
   });
   const deduped = sorted.filter(c => {
-    const key = (c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
+    const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
     return seenMap[key] === c;
   });
 
-  allCustomers = deduped;
+  // Keep the full collection available to calendar and search.
 
   const phoneCount = {};
   deduped.forEach(c => { const p = c.phone||''; phoneCount[p] = (phoneCount[p]||0) + 1; });
@@ -2379,36 +2379,70 @@ async function openPDF(fileId, event) {
   window.open('https://drive.google.com/file/d/' + fileId + '/view', '_blank');
 }
 
-async function deleteCustomer(timestamp) {
-  if (!confirm('이 고객을 삭제할까요?')) return;
-  const c = allCustomers.find(x => x.timestamp === timestamp);
-  if (c) markDeleted(c);
-  allCustomers = allCustomers.filter(x => x.timestamp !== timestamp);
-  renderCustomers(allCustomers);
-  showToast('✅ 삭제 완료!');
-  (async () => {
-    try {
-      let deleted = false;
-      try {
-        const refs = await findCustomerDocs(timestamp);
-        for (const ref of refs) { await ref.delete(); deleted = true; }
-      } catch(fe) {}
-      if (!deleted && c) {
-        try {
-          const snap = await db.collection('customers').where('name','==',c.name).where('carType','==',c.carType).where('phone','==',c.phone).get();
-          snap.forEach(doc => doc.ref.delete());
-        } catch(fe2) {}
-      }
-      await apiPost({ action: 'deleteCustomer', timestamp });
-    } catch(e) { showToast('❌ 서버 삭제 실패: ' + e.message); }
-  })();
+const customerDeletesInFlight=new Set();
+async function deleteOneCustomer(c,user){
+  const base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(firebaseConfig.projectId)+'/databases/(default)/documents';
+  const headers={Authorization:'Bearer '+await user.getIdToken(),'Content-Type':'application/json'};
+  async function send(url,method,body){
+    if(auth.currentUser!==user)throw Error('로그인을 다시 확인해 주세요.');
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const r=await fetch(url,{method,headers,body,signal:controller.signal,cache:'no-store'});
+      if(!r.ok)throw Error(r.status===403?'삭제 권한을 확인해 주세요.':r.status===409||r.status===412?'다른 곳에서 수정됐습니다. 다시 확인해 주세요.':'서버 응답 '+r.status);
+      return await r.json();
+    }finally{clearTimeout(timer);}
+  }
+  async function find(){
+    const structuredQuery={from:[{collectionId:'customers'}],where:{fieldFilter:{field:{fieldPath:'timestamp'},op:'EQUAL',value:{stringValue:c.timestamp}}},limit:2};
+    const result=await send(base+':runQuery','POST',JSON.stringify({structuredQuery}));
+    if(!Array.isArray(result)||!result.length||result.some(x=>x.error||(!x.document&&!x.readTime)))throw Error('조회 결과를 확인할 수 없습니다.');
+    return result.filter(x=>x.document).map(x=>x.document);
+  }
+  const rows=await find();
+  if(!rows.length)return false;
+  const d=rows[0],id=d.name.split('/').pop();
+  if(rows.length!==1||!id||!d.updateTime||['timestamp','voiceRecordId','name','phone','carType','entryDate','doneDate','status'].some(k=>String(liveCalendarDecode(d.fields[k])??'')!==String(c[k]??'')))
+    throw Error('동일 시각에 여러 기록이 있거나 내용이 변경됐습니다. 다시 확인해 주세요.');
+  await send(base+'/customers/'+encodeURIComponent(id)+'?currentDocument.updateTime='+encodeURIComponent(d.updateTime),'DELETE');
+  if((await find()).length)throw Error('서버에 고객 기록이 남아 있습니다.');
+  return true;
+}
+async function deleteCustomer(timestamp,dateStr){
+  if(!timestamp||customerDeletesInFlight.has(timestamp))return;
+  const user=auth.currentUser;
+  const sources=dateStr?[calendarCustomers,monthRows('customers',[]),allCustomers]:[allCustomers];
+  const c=sources.flat().find(x=>x.timestamp===timestamp);
+  if(!user||!c){showToast('최신 고객 기록을 불러온 뒤 다시 시도해 주세요.');return;}
+  if(!confirm([c.name,c.carType,c.entryDate,c.voiceTime].filter(Boolean).join(' · ')+'\n'+timestamp+' 고객 기록 한 건을 삭제할까요?'))return;
+  customerDeletesInFlight.add(timestamp);
+  showToast('서버에서 삭제 확인 중…');
+  try{
+    const changed=await deleteOneCustomer(c,user);
+    if(auth.currentUser!==user)return;
+    markDeleted(c);
+    allCustomers=allCustomers.filter(x=>!isDeleted(x));
+    calendarCustomers=calendarCustomers.filter(x=>!isDeleted(x));
+    if(monthFeed?.customers)monthFeed.customers=monthFeed.customers.filter(x=>!isDeleted(x));
+    if(document.getElementById('page-customers').classList.contains('active'))renderCustomersRespectingSearch();
+    if(liveCalendarActive()){renderCalendar();refreshMonth(monthFeed);}
+    showToast(changed?'고객 기록 한 건 삭제 확인':'이미 삭제된 기록입니다.');
+    if(changed&&!c.voiceRecordId){
+      try{
+        const r=await apiPost({action:'deleteCustomer',timestamp});
+        if(r!=='ok'&&!r?.success)throw Error();
+      }catch{showToast('CMS 삭제 확인 · 별도 시트 동기화 확인 필요');}
+    }
+  }catch(e){showToast('삭제 확인 실패 · '+(e.name==='AbortError'?'서버 연결 지연':e.message));}
+  finally{customerDeletesInFlight.delete(timestamp);}
 }
 
+let toastExpiry;
 function showToast(msg) {
+  clearTimeout(toastExpiry);
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
+  toastExpiry=setTimeout(() => t.classList.remove('show'), 4500);
 }
 
 // ─── 캘린더 ──────────────────────────────────────────────────
@@ -2536,7 +2570,7 @@ function stopLiveCalendar(){
 function calendarRows(snap){return snap.docs.map(doc=>doc.data());}
 function acceptLiveCalendar(dateStr,kind,snap) {
   if (dateStr!==liveCalendarDate || snap.metadata?.fromCache) return;
-  if(kind==='customers'){calendarCustomers=calendarRows(snap);liveCalendarCustomersReady=true;}
+  if(kind==='customers'){calendarCustomers=calendarRows(snap).filter(c=>!isDeleted(c));liveCalendarCustomersReady=true;}
   else {liveCalendarReservations=calendarRows(snap);liveCalendarReservationsReady=true;}
   if(liveCalendarCustomersReady&&liveCalendarReservationsReady){liveCalendarLastServer=new Date().toLocaleTimeString('ko-KR',{hour12:false});liveCalendarError='';}
   if(liveCalendarActive())renderCalendar();
@@ -2597,7 +2631,7 @@ async function refreshLiveCalendar(){
       rows=snaps.map(calendarRows);
     }
     if(date!==liveCalendarDate)return;
-    calendarCustomers=rows[0];liveCalendarReservations=rows[1];
+    calendarCustomers=rows[0].filter(c=>!isDeleted(c));liveCalendarReservations=rows[1];
     liveCalendarCustomersReady=liveCalendarReservationsReady=true;
     liveCalendarLastServer=new Date().toLocaleTimeString('ko-KR',{hour12:false});liveCalendarError='';
     if(liveCalendarActive())renderCalendar();
@@ -2622,7 +2656,7 @@ function monthRows(kind,fallback){
 }
 function setMonthRows(feed,kind,rows){
   if(feed!==monthFeed||feed.user!==auth.currentUser||feed.prefix!==calendarPrefix())return;
-  feed[kind]=rows;
+  feed[kind]=kind==='customers'?rows.filter(c=>!isDeleted(c)):rows;
   if(liveCalendarActive())renderCalendar();
 }
 async function refreshMonth(feed){
@@ -2898,7 +2932,7 @@ async function loadCalendar(retry) {
     promises.push(
       db.collection('customers').get().then(snap => {
         allCustomers = [];
-        snap.forEach(doc => allCustomers.push(doc.data()));
+        snap.forEach(doc => { if(!isDeleted(doc.data()))allCustomers.push(doc.data()); });
         allCustomers.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
       }).catch(() => { loadOk = false; })
     );
@@ -3169,32 +3203,7 @@ async function saveCalendarCustomerEdit() {
   } catch(e) { showToast('❌ 오류: ' + e.message); }
 }
 
-async function deleteCustomerFromCalendar(timestamp, dateStr) {
-  if (!confirm('이 고객을 삭제할까요?')) return;
-  const c = allCustomers.find(x => x.timestamp === timestamp);
-  if (c) markDeleted(c);
-  allCustomers = allCustomers.filter(x => x.timestamp !== timestamp);
-  renderCalendar();
-  showCalendarDay(dateStr);
-  showToast('✅ 삭제 완료');
-  (async () => {
-    try {
-      let deleted = false;
-      try {
-        const refs = await findCustomerDocs(timestamp);
-        for (const ref of refs) { await ref.delete(); deleted = true; }
-      } catch(fe) {}
-      if (!deleted && c) {
-        try {
-          const snap = await db.collection('customers').where('name','==',c.name).where('carType','==',c.carType).where('phone','==',c.phone).get();
-          snap.forEach(doc => doc.ref.delete());
-        } catch(fe2) {}
-      }
-      await apiPost({ action: 'deleteCustomer', timestamp });
-    } catch(e) { showToast('❌ 서버 삭제 실패: ' + e.message); }
-  })();
-}
-
+function deleteCustomerFromCalendar(timestamp,dateStr){return deleteCustomer(timestamp,dateStr);}
 async function editReservationDate(rowIndex, currentDate, oldDateStr) {
   const newDate = prompt('날짜 변경 (yyyy-mm-dd):', currentDate);
   if (!newDate || newDate === currentDate) return;
