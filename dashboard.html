@@ -62,11 +62,32 @@ td.warn{color:#b45309}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
+<style>
+#ledger{margin-top:12px}#ledger summary{cursor:pointer;padding:13px 0;font-weight:650;font-size:15px}
+#ledger button,#saleBox :is(input,button,select){font:inherit;font-size:16px;min-height:46px;border:1px solid #d7dfeb;border-radius:10px;padding:8px;width:100%;background:white;color:#162843}
+#ledger button{text-align:left;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
+#saleBox{box-sizing:border-box;width:min(440px,100%);max-width:100%;max-height:90dvh;border:none;border-radius:18px;padding:20px;margin:auto;color:#162843;overflow:auto}
+#saleBox::backdrop{background:#0d1e3866}#saleBox label{display:block;margin:12px 0;font-size:14px}#saleBox summary{padding:12px 0;cursor:pointer}#saleBox footer{display:flex;gap:8px;margin-top:12px}#saleBox #commit{background:#162843;color:white}#saleBox small{display:block;color:#536580;margin-top:6px}#saleBox [role=alert]{color:#b91c1c}
+.kpi{min-width:0;overflow-wrap:anywhere}.kpi.main{background:#162843}.kpi.main .s,.kpi.main .l{color:#d3dfef}
+</style>
 </head>
 <body>
-<div class="top"><h1>📊 MOTIF 현황판</h1><a href="index.html">← CRM</a></div>
+<div class="top"><h1>📊 MOTIF 현황판</h1><a href="index.html#todo">오늘 할 일 →</a></div>
 
-<div id="gate">
+<dialog id="saleBox"><form id="saleForm">
+<h3 id="unitName"></h3><small id="quoted"></small>
+<label>실결제 누계 · 예약금 포함 (만원)<input id="paid" inputmode="decimal" placeholder="미확인 시 비워 두세요"></label>
+<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:23px" id="gratis">무상 작업</label>
+<label>처음 모티프를 알게 된 경로<select id="origin"></select></label>
+<details id="moreSale"><summary>계약 · 문의 · 예약 · 콘텐츠</summary>
+<label>계약 총액 (만원)<input id="contract" inputmode="decimal"></label>
+<label>예약금 (만원)<input id="advance" inputmode="decimal"></label>
+<label>문의 수단<input id="contactVia" list="crmWays" maxlength="48"></label>
+<label>예약 수단<input id="bookVia" list="crmWays" maxlength="48"></label><datalist id="crmWays"><option>전화</option><option>네이버 예약</option><option>네이버 톡톡</option><option>카카오채널</option><option>방문</option><option>인스타 DM</option></datalist>
+<label>게시 채널<input id="platform" maxlength="48"></label><label>원글 또는 영상 ID<input id="postId" maxlength="140"></label>
+<label>보류 사유<select id="hold"><option value="">미기록</option><option>가격</option><option>일정</option><option>제품 고민</option><option>출고 대기</option><option>기타</option></select></label>
+</details><small>고객에게 메시지가 발송되지 않습니다.</small><p id="saleErr" role="alert"></p>
+<footer><button type="button" id="cancelSale">취소</button><button id="commit">저장만</button></footer></form></dialog><div id="gate">
   <div style="font-size:15px;line-height:1.7">CRM에 로그인된 상태에서만 볼 수 있습니다.<br>CRM에서 로그인한 뒤 다시 열어주세요.</div>
   <a href="index.html">CRM으로 이동</a>
 </div>
@@ -78,22 +99,22 @@ td.warn{color:#b45309}
     <button id="next">▶</button>
   </div>
 
-  <div class="grid">
-    <div class="kpi main"><div class="l">시공 완료 매출</div><div class="v" id="k-rev">-</div><div class="s" id="k-rev-s"></div></div>
+  <div class="card" id="ledger"></div><div class="grid">
+    <div class="kpi main"><div class="l">시공 완료 건 · 실결제 누계</div><div class="v" id="k-rev">-</div><div class="s" id="k-rev-s"></div></div>
     <div class="kpi"><div class="l">시공 건수</div><div class="v" id="k-cnt">-</div><div class="s" id="k-cnt-s"></div></div>
-    <div class="kpi"><div class="l">객단가</div><div class="v" id="k-avg">-</div><div class="s">금액 확인된 건 기준</div></div>
-    <div class="kpi"><div class="l">예약 확정 예정</div><div class="v" id="k-res">-</div><div class="s" id="k-res-s"></div></div>
+    <div class="kpi"><div class="l">유상 평균 결제액</div><div class="v" id="k-avg">-</div><div class="s">실결제 입력 건 기준</div></div>
+    <div class="kpi"><div class="l">입고 예정 견적</div><div class="v" id="k-res">-</div><div class="s" id="k-res-s"></div></div>
     <div class="kpi"><div class="l">이번 달 문의</div><div class="v" id="k-inq">-</div><div class="s" id="k-inq-s"></div></div>
   </div>
 
   <div class="card">
-    <h2>월별 시공 완료 매출</h2>
+    <h2>월별 완료 건 견적</h2>
     <div class="sub">최근 6개월, 시공 완료일 기준</div>
     <div class="bars" id="bars"></div>
   </div>
 
   <div class="card">
-    <h2>품목별 매출</h2>
+    <h2>품목별 예상 견적</h2>
     <div class="sub">시공 완료 건 기준. 한 건에 품목이 여러 개면 금액을 똑같이 나눠 계산합니다.</div>
     <div id="cats"></div>
   </div>
@@ -105,8 +126,8 @@ td.warn{color:#b45309}
   </div>
 
   <div class="card">
-    <h2>유입경로별 성과</h2>
-    <div class="sub">이번 달에 들어온 문의 기준. 경로를 기록한 건만 구분됩니다.</div>
+    <h2>최초 인지 경로별 성과</h2>
+    <div class="sub">이번 달에 들어온 문의 기준. 최초 경로를 입력한 건만 구분합니다.</div>
     <div id="srcTable"></div>
   </div>
 
@@ -115,14 +136,13 @@ td.warn{color:#b45309}
     <div id="detailTable"></div>
   </div>
   <div class="card">
-    <h2>유입경로 기록하기</h2>
-    <div class="sub">경로가 비어 있는 문의입니다. 고르면 바로 저장되고 위 표에 반영됩니다.</div>
+    <h2>기존 경로 빠른 입력</h2>
+    <div class="sub">기존 고객 카드의 경로만 저장됩니다. 최초 인지 경로는 상단 확인 목록에서 기록하세요.</div>
     <div id="untagged"></div>
   </div>
 
   <div class="note">
-    매출은 고객 기록의 예상견적 금액을 기준으로 합니다. 할인, 부가세, 현금가와 카드가 차이는 반영하지 않은 값입니다.
-    금액을 읽을 수 없는 기록은 건수에는 들어가고 매출에서는 빠집니다.<br>
+    실결제는 직접 기록한 예약금 포함 누계입니다. 월별·품목별 견적은 실결제와 다를 수 있습니다.<br>
     <span id="dataNote"></span>
   </div>
 </div>
@@ -162,12 +182,12 @@ function won(manwon){ // 만원 단위 숫자 → 표기
 }
 function parsePrice(s){ // 예상견적 문자열 → 만원. 읽을 수 없으면 null
   if (s === undefined || s === null) return null;
-  const t = String(s).replace(/,/g,'');
-  const m = t.match(/\d+(\.\d+)?/);
+  const t = String(s).replace(/,/g,'').trim();
+  const m = t.match(/^([0-9]+(?:[.][0-9]+)?)\s*(?:만원|만|원)?$/);
   if (!m) return null;
   let n = parseFloat(m[0]);
   if (n <= 0) return null;
-  if (n >= 100000) n = n / 10000;   // 원 단위로 적은 경우
+  if (/^[0-9.]+\s*원$/.test(t) || n >= 100000) n = n / 10000;   // 원 단위로 적은 경우
   return n;
 }
 function normDate(s){ // YYYY-MM-DD 만 인정
@@ -184,6 +204,69 @@ function cats(c){
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); }
 
+const el=id=>document.getElementById(id);
+const moneyKeys=['paid','contract','advance'], extras=['origin','contactVia','bookVia','platform','postId','hold'];
+function toWon(v){
+ const t=String(v??'').trim(); if(!t)return null;
+ if(!/^(?:\d{1,6}|\d{1,3},\d{3})(?:\.\d{1,4})?$/.test(t))throw Error('만원 단위로 숫자만 입력해 주세요.');
+ return Math.round(Number(t.replace(',',''))*10000);
+}
+function paidWon(c){
+ const x=c.motifSale?.paid;return c.motifSale?.gratis?0:Number.isSafeInteger(x)&&x>=0?x:null;
+}
+function actual(list){
+ let paid=0,n=0,free=0;
+ for(const c of list){const x=paidWon(c);if(x===null)continue;if(c.motifSale?.gratis){free++;continue}paid+=x;n++}
+ return {paid,n,free,missing:list.length-n-free};
+}
+const first=c=>c.motifSale?.origin||'';
+const fmtW=n=>n==null?'미확인':(n&&n%10000===0?(n/10000).toLocaleString()+'만원':n.toLocaleString()+'원');
+let activeSale=null;
+function drawLedger(d){
+ const a=actual(d.done);
+ el('k-rev').textContent=a.n||a.free?fmtW(a.paid):'결제액 미확인';
+ el('k-rev-s').textContent='유상 '+a.n+'건 · 무상 '+a.free+'건 · 미입력 '+a.missing+'건';
+ el('k-avg').textContent=a.n?fmtW(Math.round(a.paid/a.n)):'—';
+ const list=Array.from(new Set([...d.done,...d.reserved,...d.inquiries]));
+ const issues=c=>[isDone(c)&&paidWon(c)===null?'결제액':'',!first(c)?'최초 경로':''].filter(Boolean);
+ list.sort((a,b)=>Number(isDone(b))-Number(isDone(a))||issues(b).length-issues(a).length||String(b.timestamp).localeCompare(String(a.timestamp)));
+ const pending=d.done.filter(c=>issues(c).length).length;
+ el('ledger').innerHTML='<details><summary>결제·경로 관리 · 완료 건 중 '+pending+'건 확인</summary><div class="sub">이번 달 완료·입고 예정·문의 내역입니다. 차량을 눌러 수정하세요.</div><div id="saleList"></div></details>';
+ const box=el('saleList');
+ for(const c of list){const btn=document.createElement('button');btn.textContent=[(c.doneDate||c.entryDate||String(c.timestamp||'').slice(0,10)),c.carType||'차종 미정',c.name||'VIP',isDone(c)?'완료':c.status||'문의',issues(c).length?issues(c).join(' · ')+' 확인':'기록됨'].join('  ');btn.onclick=()=>openSale(c);box.appendChild(btn)}
+}
+function openSale(c){
+ activeSale=c;const s=c.motifSale||{};
+ el('unitName').textContent=[c.carType,c.name].filter(Boolean).join(' · ')||'고객 기록';
+ el('quoted').textContent='기존 견적 '+(parsePrice(c.estPrice)?won(parsePrice(c.estPrice)):'미기록')+' · 기존 경로 '+(c.source||'미기록');
+ el('origin').replaceChildren(new Option('미확인',''),...Array.from(new Set([...SOURCES,s.origin].filter(Boolean))).map(v=>new Option(v,v)));
+ for(const k of moneyKeys)el(k).value=s[k]==null?'':s[k]/10000;
+ if(s.advance==null&&/^\d{1,3}$/.test(String(c.deposit||'')))el('advance').placeholder='기존 기록 '+c.deposit+'만원';else el('advance').placeholder='';
+ for(const k of extras)el(k).value=s[k]||'';
+ el('gratis').checked=!!s.gratis;el('paid').disabled=!!s.gratis;
+ el('moreSale').open=!isDone(c);el('saleErr').textContent='';el('saleBox').showModal();
+}
+el('gratis').onchange=()=>{el('paid').disabled=el('gratis').checked};
+el('cancelSale').onclick=()=>el('saleBox').close();
+el('saleBox').oncancel=e=>{if(el('commit').disabled)e.preventDefault()};
+el('saleForm').onsubmit=async e=>{
+ e.preventDefault();if(el('commit').disabled)return;
+ const c=activeSale,s={...c.motifSale,gratis:el('gratis').checked};
+ try{
+   for(const k of moneyKeys)s[k]=k==='paid'&&s.gratis?null:toWon(el(k).value);
+   for(const k of extras)s[k]=el(k).value.trim();
+   if(s.gratis&&el('paid').value.trim())throw Error('유상 기록을 무상으로 바꾸려면 체크를 풀고 금액을 먼저 지워 주세요.');if(s.paid===0)throw Error('무상 작업은 체크하고 미확인 금액은 비워 주세요.');
+   el('commit').disabled=el('cancelSale').disabled=true;
+   const ref=db.collection('customers').doc(c.__id);
+   await db.runTransaction(async tx=>{
+     const doc=await tx.get(ref),old=doc.data();
+     if(!doc.exists||old.timestamp!==c.timestamp||JSON.stringify(old.motifSale||{})!==JSON.stringify(c.motifSale||{}))throw Error('기록이 바뀌었습니다. 새로고침 후 확인해 주세요.');
+     tx.update(ref,{motifSale:s});
+   });
+   c.motifSale=s;el('saleBox').close();render();toast('저장했습니다');
+ }catch(err){el('saleErr').textContent=err.message}
+ finally{el('commit').disabled=el('cancelSale').disabled=false}
+};
 function compute(y, m){
   const key = ymKey(y, m);
   const done = ALL.filter(c => isDone(c) && ymOf(c.doneDate) === key);
@@ -202,14 +285,13 @@ function render(){
   document.getElementById('next').disabled = (viewY === now.getFullYear() && viewM === now.getMonth() + 1);
 
   const d = compute(viewY, viewM);
-  document.getElementById('k-rev').textContent = won(d.rev);
-  document.getElementById('k-rev-s').textContent = d.done.length ? '금액 확인된 ' + d.priced + '건 합계' : '이 달 시공 완료 기록이 없습니다';
+  drawLedger(d);
   document.getElementById('k-cnt').textContent = d.done.length + '건';
   const prev = compute(viewM === 1 ? viewY - 1 : viewY, viewM === 1 ? 12 : viewM - 1);
   const diff = d.done.length - prev.done.length;
   document.getElementById('k-cnt-s').textContent = '전달 ' + prev.done.length + '건 (' + (diff >= 0 ? '+' : '') + diff + ')';
-  document.getElementById('k-avg').textContent = d.priced ? won(d.rev / d.priced) : '-';
-  document.getElementById('k-res').textContent = won(d.resAmt);
+
+  document.getElementById('k-res').textContent = d.resAmt?won(d.resAmt):d.reserved.length?'미확인':'—';
   document.getElementById('k-res-s').textContent = '입고 예정 ' + d.reserved.length + '건 (예약금·확정)';
   document.getElementById('k-inq').textContent = d.inquiries.length + '건';
   const pm = prev.inquiries.length;
@@ -248,24 +330,24 @@ function render(){
     : '<div class="empty">이 달에 들어온 문의가 없습니다</div>';
 
   // 유입경로
-  const g = {};
+  const g = Object.create(null);
   d.inquiries.forEach(c => {
-    const s = (c.source || '').trim() || '(미기록)';
-    const o = g[s] = g[s] || { n: 0, r: 0, d: 0, amt: 0 };
+    const s = first(c) || '(미기록)';
+    const o = g[s] = g[s] || { n: 0, r: 0, d: 0, amt: null };
     o.n++; if (isReserved(c) || isDone(c)) o.r++;
-    if (isDone(c)) { o.d++; const p = parsePrice(c.estPrice); if (p) o.amt += p; }
+    if (isDone(c)) { o.d++; const p=paidWon(c); if(p!==null)o.amt=(o.amt||0)+p; }
   });
   const sk = Object.keys(g).sort((a, b) => (a === '(미기록)') - (b === '(미기록)') || g[b].n - g[a].n);
   document.getElementById('srcTable').innerHTML = sk.length ?
-    '<table><tr><th>경로</th><th>문의</th><th>예약</th><th>완료</th><th>매출</th></tr>' + sk.map(s =>
-      '<tr><td class="src' + (s === '(미기록)' ? ' warn' : '') + '">' + esc(s) + '</td><td>' + g[s].n + '</td><td>' + g[s].r + '</td><td>' + g[s].d + '</td><td>' + (g[s].amt ? won(g[s].amt) : '-') + '</td></tr>').join('') + '</table>'
+    '<table><tr><th>경로</th><th>문의</th><th>예약</th><th>완료</th><th>실결제</th></tr>' + sk.map(s =>
+      '<tr><td class="src' + (s === '(미기록)' ? ' warn' : '') + '">' + esc(s) + '</td><td>' + g[s].n + '</td><td>' + g[s].r + '</td><td>' + g[s].d + '</td><td>' + (fmtW(g[s].amt)) + '</td></tr>').join('') + '</table>'
     : '<div class="empty">이 달에 들어온 문의가 없습니다</div>';
 
   // 글·영상별 (견적 폼 꼬리표에서 자동 기록된 sourceDetail)
-  const dg = {};
+  const dg = Object.create(null);
   d.inquiries.forEach(c => {
-    const k = (c.sourceDetail || '').trim(); if (!k) return;
-    const key = (c.source || '기타') + ' · ' + k;
+    const k = (c.motifSale?.postId || c.sourceDetail || '').trim(); if (!k) return;
+    const key = (c.motifSale?.platform || c.source || '기타') + ' · ' + k;
     const o = dg[key] = dg[key] || { n: 0, r: 0 };
     o.n++; if (isReserved(c) || isDone(c)) o.r++;
   });
@@ -275,17 +357,17 @@ function render(){
     : '<div class="empty">아직 꼬리표 달린 링크로 들어온 문의가 없습니다</div>';
 
   // 미기록 목록
-  const un = d.inquiries.filter(c => !(c.source || '').trim()).sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+  const un = d.inquiries.filter(c => !first(c) && !(c.source || '').trim()).sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
   const show = un.slice(0, 25);
   document.getElementById('untagged').innerHTML = un.length ? show.map(c =>
     '<div class="tag-row"><div class="who"><b>' + esc(c.name || 'VIP') + ' · ' + esc(c.carType || '') + '</b><span>' + esc(String(c.timestamp || '').slice(5, 10)) + ' · ' + esc(c.status === '예약' ? '예약금' : c.status === '예약안내' ? '예약확정' : (c.status || '기록')) + (c.estPrice ? ' · ' + esc(c.estPrice) : '') + '</span></div>' +
-    '<select data-ts="' + esc(c.timestamp) + '"><option value="">경로 선택</option>' + SOURCES.map(s => '<option>' + s + '</option>').join('') + '</select></div>').join('') +
+    '<select data-ts="' + esc(c.__id) + '"><option value="">경로 선택</option>' + SOURCES.map(s => '<option>' + s + '</option>').join('') + '</select></div>').join('') +
     (un.length > show.length ? '<div class="empty">외 ' + (un.length - show.length) + '건 (기록하면 다음 건이 나타납니다)</div>' : '')
-    : '<div class="empty">이 달 문의는 모두 경로가 기록되어 있습니다 👍</div>';
+    : '<div class="empty">추가로 분류할 문의가 없습니다</div>';
   document.querySelectorAll('#untagged select').forEach(sel => sel.addEventListener('change', onTag));
 
   const total = ALL.length, noDone = ALL.filter(c => !isDone(c)).length;
-  document.getElementById('dataNote').textContent = '전체 고객 기록 ' + total + '건 중 시공 완료일이 있는 기록 ' + (total - noDone) + '건이 매출 집계에 쓰입니다.';
+  document.getElementById('dataNote').textContent = '전체 고객 기록 ' + total + '건 중 시공 완료일이 있는 기록 ' + (total - noDone) + '건입니다.';
 }
 
 async function onTag(e){
@@ -293,18 +375,8 @@ async function onTag(e){
   if (!val) return;
   sel.disabled = true;
   try {
-    const refs = [];
-    const id1 = ts.replace(/[^0-9a-zA-Z]/g, '_');
-    let doc = await db.collection('customers').doc(id1).get();
-    if (doc.exists) refs.push(doc.ref);
-    else {
-      doc = await db.collection('customers').doc(ts).get();
-      if (doc.exists) refs.push(doc.ref);
-      else { const snap = await db.collection('customers').where('timestamp', '==', ts).get(); snap.forEach(x => refs.push(x.ref)); }
-    }
-    if (!refs.length) throw new Error('고객 기록을 찾지 못했습니다');
-    await Promise.all(refs.map(r => r.set({ source: val }, { merge: true })));
-    const c = ALL.find(x => x.timestamp === ts); if (c) c.source = val;
+    await db.collection('customers').doc(ts).update({source:val});
+    const c=ALL.find(x=>x.__id===ts); if(c)c.source=val;
     toast('저장했습니다 · ' + val);
     render();
   } catch (err) { sel.disabled = false; sel.value = ''; toast('저장 실패: ' + err.message); }
@@ -312,7 +384,7 @@ async function onTag(e){
 
 async function load(){
   const snap = await db.collection('customers').get();
-  ALL = []; snap.forEach(doc => ALL.push(doc.data()));
+  ALL = []; snap.forEach(doc => ALL.push({...doc.data(),__id:doc.id}));
   const now = new Date(); viewY = now.getFullYear(); viewM = now.getMonth() + 1;
   render();
 }
@@ -325,7 +397,7 @@ auth.onAuthStateChanged(user => {
     document.getElementById('app').style.display = 'block';
     load().catch(e => { document.getElementById('app').innerHTML = '<div class="empty">❌ 불러오기 실패: ' + esc(e.message) + '</div>'; });
   } else {
-    document.getElementById('app').style.display = 'none';
+    el('saleBox').close(); ALL=[]; activeSale=null; document.getElementById('app').style.display = 'none';
     document.getElementById('gate').style.display = 'block';
   }
 });
