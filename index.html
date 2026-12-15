@@ -324,7 +324,7 @@ function doLogout() {
   <button class="active" id="nav-consult" onclick="showPage('consult', this)">📝<span>상담</span></button>
   <button id="nav-customers" onclick="showPage('customers', this)">👥<span>고객</span></button>
   <button id="nav-todo" onclick="showPage('todo', this)">✅<span>할일</span></button>
-  <button id="nav-calendar" onclick="showPage('calendar', this)">📅<span>캘린더</span></button>
+  <button id="nav-calendar" onclick="showPage('calendar', this)">📅<span>캘린더<small id="voice-count"></small></span></button>
   <button id="nav-calls" onclick="location.href='calls.html'">📞<span>통화</span></button>
   <button id="nav-more" onclick="toggleMoreMenu()">☰<span>더보기</span></button>
 </div>
@@ -538,6 +538,7 @@ function doLogout() {
         <div style="font-size:12px;font-weight:700;color:#555;padding:4px">금</div>
         <div style="font-size:12px;font-weight:700;color:#1a73e8;padding:4px">토</div>
       </div>
+      <div id="voice-action-box"></div>
       <div id="voice-review-calendar"></div>
       <div id="calendar-grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px"></div>
     </div>
@@ -2416,6 +2417,104 @@ let calendarMonth = new Date().getMonth();
 function calendarPrev() { calendarMonth--; if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; } loadCalendar(); }
 function calendarNext() { calendarMonth++; if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; } loadCalendar(); }
 
+// Voice requests never modify a booking until the operator selects and confirms it.
+function voiceFresh(d){
+  const age=Date.now()-(d.recordedAt?.toMillis?.()??Date.parse(d.recordedAt));
+  return d.voiceActionState==='pending'&&age>=-60000&&age<86400000;
+}
+function voiceWhen(t){return [t.date,t.time].filter(Boolean).join(' ');}
+function voiceDestination(a,t){return a.kind==='cancel'?'취소':voiceWhen({date:a.new||t.date,time:a.clock||t.time});}
+async function decideVoice(id,raw,index){
+  if(!/^voice-action-[\w-]+$/.test(id))throw Error();
+  return db.runTransaction(async tx=>{
+    const ref=db.collection('consultations').doc(id),d=(await tx.get(ref)).data();
+    if(!d||!voiceFresh(d)||d.voiceAction!==raw)throw Error();
+    const audit={voiceActionAt:firebase.firestore.FieldValue.serverTimestamp(),voiceOperator:auth.currentUser.uid};
+    if(index===-1){tx.update(ref,{...audit,voiceActionState:'dismissed'});return;}
+    const a=JSON.parse(raw),t=a.targets[index],cancel=a.kind==='cancel';
+    if(!t?.voice||!t.car||!t.date||!t.id||t.id.includes('/')||(!cancel&&a.kind!=='move'))throw Error();
+    const cr=db.collection('customers').doc(t.id),c=(await tx.get(cr)).data();
+    if(!c||isDeleted(c)||c.voiceRecordId!==t.voice||c.status!=='기록'||c.doneDate||
+      c.entryDate!==t.date||(c.voiceTime||'')!==t.time||c.carType!==t.car||
+      (c.category||'')!==t.work||String(c.phone||'').replace(/\D/g,'').slice(-4)!==t.tail||
+      (a.old&&a.old!==t.date)||(c.lastVoiceAction||'')!==(t.last||''))throw Error();
+    const date=a.new||t.date,when=voiceDestination(a,t);
+    const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+    if(t.date<today||date<today||!/^\d{4}-\d\d-\d\d$/.test(date)||when===voiceWhen(t))throw Error();
+    const line='[음성 요청 확인 '+today+'] '+voiceWhen(t)+' → '+when;
+    tx.update(cr,{status:cancel?'취소':'기록',entryDate:cancel?'':date,voiceTime:cancel?'':(a.clock||t.time),
+      voiceDateReview:'',lastVoiceAction:id,note:[c.note,line].filter(Boolean).join('\n')});
+    tx.update(ref,{...audit,voiceActionState:'applied',voiceTarget:t.id,voiceResult:line});
+    return cancel?t.date:date;
+  });
+}
+function showVoiceCommands(snap){
+  const box=document.getElementById('voice-action-box');
+  if(!box)return;
+  const items=[];
+  snap.forEach(doc=>{
+    const d=doc.data();
+    if(!d.voiceAction||!voiceFresh(d))return;
+    try{const a=JSON.parse(d.voiceAction);
+      if(['cancel','move'].includes(a.kind)&&Array.isArray(a.targets)&&a.targets.length)items.push({id:doc.id,d,a});
+    }catch{}
+  });
+  const key=JSON.stringify(items.map(x=>[x.id,x.d.voiceAction]));
+  if(box.dataset.key===key)return;
+  box.dataset.key=key;box.replaceChildren();
+  const badge=document.getElementById('voice-count');
+  if(badge)badge.textContent=items.length?' · 확인 '+items.length:'';
+  for(const {id,d,a} of items){
+    const card=document.createElement('div');card.className='card';
+    card.style.cssText='border-left:4px solid #234878;line-height:1.6;overflow-wrap:anywhere';
+    const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;card.append(el);return el};
+    const cancel=a.kind==='cancel';
+    add('strong','음성 예약 '+(cancel?'취소':'변경')+' 요청 · 확인 대기');
+    add('div',d.transcript);
+    add('small','CMS에만 반영됩니다. 네이버 예약과 고객 알림은 별도입니다.');
+    const select=add('select','');select.style.cssText='width:100%;margin:10px 0;padding:10px';
+    select.add(new Option('처리할 예약을 선택하세요',''));
+    a.targets.forEach((t,i)=>select.add(new Option([voiceWhen(t),t.car,t.work,t.tail&&'끝번호 '+t.tail].filter(Boolean).join(' · '),i)));
+    const desc=add('div',''),yes=add('button',cancel?'이 예약 취소 확정':'일정 변경 확정'),no=add('button','요청 무시');
+    for(const b of [yes,no]){b.type='button';b.style.cssText='padding:10px;margin:8px 8px 0 0;border:none;border-radius:8px;cursor:pointer';}
+    yes.style.background=cancel?'#ac2830':'#17385c';yes.style.color='white';
+    function update(){
+      const t=a.targets[select.value];
+      desc.textContent=t?t.car+' · '+voiceWhen(t)+' → '+voiceDestination(a,t):'';
+      yes.disabled=!t||voiceWhen(t)===voiceDestination(a,t);yes.style.opacity=yes.disabled?'.4':'1';
+    }
+    select.onchange=update;update();
+    async function submit(i){
+      select.disabled=yes.disabled=no.disabled=true;
+      try{
+        const date=await decideVoice(id,d.voiceAction,i);
+        card.remove();showToast(!date?'요청만 닫았습니다':cancel?'CMS 예약을 취소했습니다':'CMS 일정을 변경했습니다');
+        if(date&&liveCalendarActive()){calendarYear=Number(date.slice(0,4));calendarMonth=Number(date.slice(5,7))-1;renderCalendar();showCalendarDay(date);refreshLiveCalendar();}
+      }catch{desc.textContent='처리 여부를 확인할 수 없습니다. 달력을 새로고침해 최신 예약을 확인하세요.';no.disabled=false;}
+    }
+    yes.onclick=()=>{if(select.value!=='')submit(Number(select.value))};no.onclick=()=>submit(-1);
+    box.append(card);
+  }
+}
+
+let voiceChecking=false;
+async function checkVoiceInbox(){
+  if(voiceChecking||!liveCalendarActive()||document.visibilityState!=='visible'||!auth.currentUser)return;
+  voiceChecking=true;
+  const user=auth.currentUser,abort=new AbortController(),timer=setTimeout(()=>abort.abort(),10000);
+  try{
+    const token=await user.getIdToken();
+    const structuredQuery={from:[{collectionId:'consultations'}],where:{fieldFilter:{field:{fieldPath:'voiceActionState'},op:'EQUAL',value:{stringValue:'pending'}}}};
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(firebaseConfig.projectId)+'/databases/(default)/documents:runQuery',
+      {method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({structuredQuery}),cache:'no-store',signal:abort.signal});
+    if(!r.ok)return;
+    const rows=await r.json();
+    if(auth.currentUser===user)showVoiceCommands(rows.filter(x=>x.document).map(({document:d})=>({id:d.name.split('/').pop(),data:()=>Object.fromEntries(Object.entries(d.fields).map(([k,v])=>[k,liveCalendarDecode(v)]))})));
+  }catch{}finally{clearTimeout(timer);voiceChecking=false;}
+}
+setInterval(checkVoiceInbox,15000);
+document.addEventListener('visibilitychange',checkVoiceInbox);
+
 // Date-scoped live subscriptions keep an open calendar day up to date.
 let liveCalendarDate = '';
 let liveCalendarOff = [];
@@ -2712,6 +2811,7 @@ function showCalendarDay(dateStr) {
 let calendarCustomers = [];
 
 async function loadCalendar(retry) {
+  if(!retry)checkVoiceInbox();
   retry = retry || 0;
 
   // 캘린더 DOM이 아직 준비 안 됐으면 잠깐 후 재시도 (최대 10회 = 2초)
@@ -3307,6 +3407,7 @@ function _rtSaveLocalState(o) { try { localStorage.setItem(rtLocalKey(), JSON.st
 
 var todoLive=null;
 function stopTodoLive(){
+  if(typeof showVoiceCommands==='function')showVoiceCommands([]);
   const live=todoLive;
   todoLive=null;
   if(live){live.off.forEach(fn=>fn());clearTimeout(live.timer);clearInterval(live.tick);}
@@ -3352,7 +3453,8 @@ function startTodoLive(uid,force=false){
   live.off.push(db.collection('consultations').where('recordedAt','>=',new Date(Date.now()-ReplyToday.CFG.lookbackDays*86400000)).onSnapshot({includeMetadataChanges:true},snap=>{
     if(!current())return;
     live.callsCached=snap.metadata?.fromCache;
-    live.calls=[];snap.forEach(d=>live.calls.push({...d.data(),id:d.id}));
+    live.calls=[];snap.forEach(d=>{if(!d.data().voiceAction)live.calls.push({...d.data(),id:d.id})});
+    if(typeof showVoiceCommands==='function')showVoiceCommands(snap);
     live.failed=false;live.paint();
   },retry));
   live.off.push(db.collection('replyFollowups').onSnapshot({includeMetadataChanges:true},snap=>{
@@ -3404,7 +3506,7 @@ async function loadReplyToday(force) {
     ]);
     const consultations = [];
     _rt.consults = {};
-    res[0].forEach(function (doc) { consultations.push(Object.assign({},doc.data(),{id:doc.id})); _rt.consults[doc.id] = doc.data(); });
+    res[0].forEach(function (doc) { if(doc.data().voiceAction)return; consultations.push(Object.assign({},doc.data(),{id:doc.id})); _rt.consults[doc.id] = doc.data(); });
     let customers = allCustomers.filter(c => !isDeleted(c));
     if (!customers || !customers.length) {
       const us = await db.collection('customers').get();
