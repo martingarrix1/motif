@@ -1480,7 +1480,7 @@ function renderCustomers(data) {
   const todayStr = new Date().toISOString().slice(0,10);
   const todaySeen = new Set();
   const todayCustomers = sorted.filter(c => {
-    if (c.entryDate !== todayStr) return false;
+    if (c.entryDate !== todayStr || !activeCalendarBooking(c,todayStr)) return false;
     const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
     if (todaySeen.has(key)) return false;
     todaySeen.add(key);
@@ -2697,6 +2697,16 @@ setInterval(()=>{
 },15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshMonth(monthFeed)});
 window.addEventListener('online',()=>refreshMonth(monthFeed));
+// Only exclude a definitive cancellation for the displayed slot.
+function activeCalendarBooking(c,date){
+  if(!date)return false;
+  if(/^(?:예약\s*)?취소(?:완료)?$/.test((c.status||'').trim())&&(!c.cancelledEntryDate||c.cancelledEntryDate===date))return false;
+  if(!(c.naverBookingKey||c.sourceCode==='nbk'||c.sourceForm==='네이버 예약 알림'))return true;
+  const marker=String(c.note||'').trim().match(/^네이버 예약 취소\s*\((\d{4}-\d\d-\d\d) (\d\d:\d\d)\)$/);
+  if(!marker||marker[1]!==date)return true;
+  const slot=String(c.summary||'').match(/네이버 예약 (\d{4}-\d\d-\d\d) (\d\d:\d\d)/);
+  return !!slot&&(slot[1]!==marker[1]||slot[2]!==marker[2]);
+}
 function renderCalendar() {
   // 캘린더 DOM 미준비 시 안전하게 종료 (에러로 렌더 중단 방지)
   const _grid = document.getElementById('calendar-grid');
@@ -2709,7 +2719,7 @@ function renderCalendar() {
   const entryMap = {};
   const calSeen = new Set();
   monthRows('customers',allCustomers).forEach(c => {
-    if (c.entryDate) {
+    if (activeCalendarBooking(c,c.entryDate)) {
       const key = c.entryDate+'_'+(c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||''));
       if (calSeen.has(key)) return;
       calSeen.add(key);
@@ -2718,7 +2728,7 @@ function renderCalendar() {
     }
   });
   monthRows('reservations',allReservations).forEach(r => {
-    if (r.date) {
+    if (activeCalendarBooking(r,r.date)) {
       const existing = entryMap[r.date] || [];
       const isDup = existing.some(c => !c.voiceRecordId && c.name === r.name && c.phone === r.phone && c.carType === r.carType);
       if (!isDup) {
@@ -2733,7 +2743,7 @@ function renderCalendar() {
     const a=liveCalendarCustomersReady?calendarCustomers.map(c=>({...c,_type:'customer'})):old.filter(c=>c._type==='customer');
     const b=liveCalendarReservationsReady?liveCalendarReservations.map(r=>({...r,_type:'reservation'})):old.filter(c=>c._type==='reservation');
     const seen=new Set();
-    entryMap[k]=[...a,...b].filter(c=>{const key=c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'')+'_'+(c.name||'')+'_'+(c.carType||'');if(seen.has(key))return false;seen.add(key);return true;});
+    entryMap[k]=[...a,...b].filter(c=>activeCalendarBooking(c,k)).filter(c=>{const key=c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'')+'_'+(c.name||'')+'_'+(c.carType||'');if(seen.has(key))return false;seen.add(key);return true;});
   }
   // 상담일(timestamp 날짜) 기준 상담 건수 맵 — 입고와 별개로 표시
   const consultMap = {};
@@ -2794,14 +2804,14 @@ function showCalendarDay(dateStr) {
   const src = liveCalendarDate===dateStr&&liveCalendarCustomersReady ? calendarCustomers : monthRows('customers',allCustomers);
   const custSeen = new Set();
   const custEvents = src.filter(c => {
-    if (c.entryDate !== dateStr) return false;
+    if (c.entryDate !== dateStr || !activeCalendarBooking(c,dateStr)) return false;
     const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.name||'') + '_' + (c.phone||'') + '_' + (c.carType||'');
     if (custSeen.has(key)) return false;
     custSeen.add(key);
     return true;
   }).map(c => ({...c, _type:'customer'}));
   const resEvents = (liveCalendarDate===dateStr&&liveCalendarReservationsReady?liveCalendarReservations:monthRows('reservations',allReservations)).filter(r => {
-    if (r.date !== dateStr) return false;
+    if (r.date !== dateStr || !activeCalendarBooking(r,dateStr)) return false;
     const key = (r.name||'') + '_' + (r.phone||'') + '_' + (r.carType||'');
     if (custSeen.has(key)) return false;
     custSeen.add(key);
