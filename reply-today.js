@@ -153,6 +153,10 @@
 
   // 한 문장에서 '매장이 할 약속' 찾기 → { type: send|reply|arrival|quote } 또는 null
   function promiseOf(s) {
+    // 방문 예정과 이미 끝낸 길 안내는 별도 회신 약속이 아니다.
+    if (/방문\s*예정|출발해|출발하여/.test(s) && !/(연락|전화|답변|안내|회신|보내|발송).{0,6}(요청|하기로|드리기로|주기로|예정|달라|부탁)/.test(s)) return null;
+    // 한 문장 안에서 고객의 문의 뒤 매장으로 주어가 바뀔 수 있다.
+    if (/(?:업체|매장|센터)\s*연락처.{0,12}(?:문자|카톡).{0,6}보내\s*(?:주기로|드리기로|기로)/.test(s) && !RX.sentDone.test(s) && !/고객이.{0,10}업체\s*연락처/.test(s)) return { type:'send' };
     if (!RX.mark.test(s) && !/재연락/.test(s)) return null;
     if (RX.waitStrong.test(s)) return null;                                   // 고객이 연락할 건
     if (RX.customerWill.test(s) && !/드리|드릴|요청|달라|부탁|주세요/.test(s)) return null;   // '상의 후 연락 주기로' 등
@@ -376,6 +380,7 @@
       // 영업 약속 = 견적 · 가격 회신. 자료(하이패스 · 보증서 · 사진 등) 약속은 예약 뒤에도 남긴다
       var sales = p.type === 'quote' || (p.type === 'reply' && /^(reply|견적|필름|PPF|컬러PPF)$/.test(g.matter));
 
+      if (resv && /예약.{0,6}(링크|문자)/.test(p.sentence) && !/변경|취소|재발송|다시/.test(p.sentence)) return;
       if (!failed && closedLater(g, last)) return;                                     // 최신 후속 통화에서 해결
       if (sales && (resv || (cur && /취소|환불/.test(cur.status||'') && toMs(cur.timestamp)>=r.at) || salesClosed(g.lead, first.r.at))) return;                    // 예약확정 · 취소 · 환불 · 시공 · 일정합의 · 이미 안내 → 영업 제외
       if (p.type === 'arrival' && r.at < today - CFG.staleArrivalDays * DAY) return;     // 오래된 도착 요청
@@ -659,7 +664,11 @@
     if (!list.length) {
       html += '<div style="text-align:center;color:#999;font-size:13px;padding:16px 0">' + (view === 'todo' ? '지금 답드릴 분이 없어요' : view === 'wait' ? '기다리는 건이 없어요' : '확인할 건이 없어요') + '</div>';
     } else {
-      html += list.map(function (it) { return renderCard(it, esc); }).join('');
+      if(view==='check' && urgent.length && list.length>urgent.length) {
+        html+=urgent.map(it=>renderCard(it,esc)).join('');
+        html+='<details><summary style="padding:14px 0;cursor:pointer">그 밖의 확인 기록 '+(list.length-urgent.length)+'건</summary>'+
+          list.filter(it=>!urgent.includes(it)).map(it=>renderCard(it,esc)).join('')+'</details>';
+      } else html += list.map(function (it) { return renderCard(it, esc); }).join('');
     }
     var later = built.items.filter(function (it) { return it.view === 'later'; });
     if (view === 'todo' && later.length) {
