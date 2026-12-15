@@ -129,8 +129,9 @@
   // 고객(customers) 상태 → 예약 여부
   function reservedState(cust) {
     var st = String(cust && cust.status || '');
+    if (/취소|환불/.test(st)) return '';
     if ((cust && cust.doneDate) || st === '완료') return '완료';
-    if (st === '예약' || st === '예약안내') return '예약';
+    if (st === '예약확정' || st === '예약' || st === '예약안내') return '예약';
     return '';
   }
 
@@ -145,6 +146,82 @@
    * }
    * output: { items:[...], counts:{ todo, wait, check, hidden } }
    */
+  function strictReview(items, calls, today) {
+    const history = new Map(), records = new Map();
+    const topic = t => /하이패스.{0,40}(택배|수령|발송)/.test(t)?'택배':
+      /컬러\s*칩|색상\s*샘플|필름.{0,10}입고|재고/.test(t)?'재고':
+      /견적서|보험/.test(t)?'견적서':/사진|브로슈어|자료/.test(t)?'사진':
+      /예약|일정|탁송|입고/.test(t)?'예약':/계좌/.test(t)?'결제':'연락';
+    for(const c of calls){
+      if(!c || c.status==='discarded'||excludeReason(c))continue;
+      const ph=normPhone(c.phoneNumber),car=normCar(c.carType),t=textOf(c);
+      const key=ph&&car?ph+'|'+car:c.id;
+      const r={t,key,topic:topic(t),at:toMs(c.recordedAt)||toMs(c.createdAt)};
+      records.set(c.id,r);
+      if(!history.has(key))history.set(key,[]);
+      history.get(key).push(r);
+    }
+    const seen=new Set();
+    return items.filter(it=>{
+      if(!it.consultId)return true;
+      const r=records.get(it.consultId);
+      if(!r)return false;
+      const {t,key}=r, id=key+'|'+r.topic;
+      const later=history.get(key).filter(x=>x.at>r.at);
+      const done=/발송\s*완료|전송\s*완료|전달\s*완료|이미\s*전달|보내드렸|안내\s*완료|회신\s*완료|택배\s*수령\s*완료/;
+      const close=/예약\s*(취소|확정)|환불\s*완료|입고.{0,6}합의|일정.{0,6}(합의|확정함)|고객이.{0,15}(재연락|전화|연락).{0,5}(하기로|예정)/;
+      if(it.view!=='hidden' && it.view!=='wait' && /실패/.test(t)===false && (done.test(t)&&!/(완료|렸).{1,20}(다시|추가|별도).{0,20}(요청|예정|하기로)/.test(t)||later.some(x=>x.topic===r.topic&&done.test(x.t))))return false;
+      if((r.topic==='예약'||r.topic==='연락')&& (close.test(t)||later.some(x=>close.test(x.t))) && !/취소.{0,10}연락 요청/.test(t)&&it.view!=='wait')return false;
+      if(it.view==='todo'){
+        const client=/(고객|차주|본인|지인).{0,20}(사진|문자|연락|전화|재연락).{0,10}(보내기로|하기로|주기로|예정)|재연락\s*예정|출고.{0,8}확정.{0,7}연락/.test(t);
+        const promise=/(연락|회신|답변|전화|문자|안내|전송|발송|보내|알려|전달|송부|공유).{0,6}(요청|필요|드리기로|해드리기|예정|주기로|하기로|부탁|달라|주세요|드리겠|하기로)|확인.{0,5}(후|되면).{0,5}(연락드|전화드|안내|회신)|사진.{0,6}보내기로|견적서\s*요청/.test(t);
+        const own=/(매장|사장|업체|당사).{0,14}(답변|회신|연락드|보내드|전화드)|연락처.{0,10}문자.{0,5}보내/.test(t);
+        if(client&&!own){it.view='wait';it.kind='wait';it.action='고객 연락 대기';it.dueLabel='대기';}
+        else if(!promise||it.kind==='entry'||later.length&&r.topic==='연락'){it.view='check';it.kind='check';it.action='상담 처리 여부 확인';}
+        if(/차량.{0,8}도착|도착 시/.test(t)&&today>sod(r.at)&&!/(필름|샘플|컬러칩|택배|재고)/.test(t))return false;
+      }
+      if(it.view!=='wait'){
+        if(r.topic==='연락'||r.topic==='사진'){
+          const detail=id+'|'+it.action+'|'+t.trim();
+          if(seen.has(detail))return false;
+          seen.add(detail);return true;
+        }
+        if(seen.has(id))return false;
+        seen.add(id);
+      }
+      return true;
+    });
+  }
+
+  // 실제 연락과 먼저 장부에서 살펴야 하는 약속을 나눈다.
+  function reviewQueue(items, calls, today) {
+    const notes = new Map(calls.filter(Boolean).map(c=>[c.id,textOf(c)]));
+    for (const it of items) {
+      if (it.view === 'hidden' || it.view === 'wait') continue;
+      const t = notes.get(it.consultId) || it.evidence || '';
+      const age = (today - sod(it.evidenceAt))/DAY;
+      const verify = (action, priority=4) => {
+        it.view='check'; it.action=action; it.priority=priority; it.overdue=false;
+        if(it.due<today+DAY)it.dueLabel='확인';
+      };
+      if (it.kind==='entry') { it.view='check'; it.overdue=false; continue; }
+      if (!it.phone) verify('연락처와 상담 내용 확인');
+      else if (/택배|송장/.test(t) && /하이패스|단말기/.test(t)) verify('하이패스 송장·수령 확인 후 미처리 시 안내',2);
+      else if (/연락처.{0,12}문자|문자.{0,10}연락처/.test(t) && /업체|소개/.test(t)) verify('업체 연락처 문자 확인 후 안 보냈을 때만 안내',1);
+      else if (/필름.{0,12}입고|재고/.test(t) && /미확정|미정|확정되면|입고되면|입고 시|확인되면/.test(t)) verify(/필름/.test(t)?'재고·입고일 확인 후 고객에게 회신':'재고 확인해서 안내',1);
+      else if (/계좌번호/.test(t)) verify('결제와 문자 내역 먼저 확인');
+      else if (/차량\s*번호.{0,10}문자/.test(t)&&/견적/.test(t)) verify('차량번호 수신과 견적서 발송 확인');
+      else if (/담당자.{0,20}통화 후|인도일.{0,12}확정.{0,8}연락|예약\s*문자|예약\s*링크|예약금\s*안내/.test(t)) verify('예약·취소 및 발송 내역 확인');
+      else if (it.view==='todo' && (it.kind==='entry'||it.due>=today+DAY)) verify(it.action);
+      else if (it.view==='todo' && /문자|카톡|톡톡|사진|브로슈어/.test(t) && /보내|발송|전달/.test(t) && !/실패/.test(t)) verify('발송 내역 확인 · '+it.action);
+      else if (it.view==='todo' && age>=4 && it.due<today-2*DAY && !/실패/.test(t)) verify('후속 처리 확인 · '+it.action);
+    }
+    items.sort((a,b)=> (a.view==='check'?a.priority||5:0)-(b.view==='check'?b.priority||5:0));
+    const counts={todo:0,wait:0,check:0,hidden:0};
+    items.forEach(it=>counts[it.view]++);
+    return counts;
+  }
+
   function build(input) {
     var now = input.now || Date.now();
     var today = sod(now);
@@ -186,14 +263,15 @@
       var t = textOf(c);
       var kinds = []; if(c.status==='failed'||c.sendStatus==='failed') failedIds.add(c.id);
       var willCustomer = RX.customerWill.test(t);
-      var weFollow = RX.weFollow.test(t);
+      var weFollow = RX.weFollow.test(t) || /(연락|전화|회신|보내).{0,5}(드리기로|주기로|보내기로)/.test(t);
       var mat = RX.material.test(t) && RX.materialAct.test(t);
-      var waiting=/(고객|차주|본인).{0,24}(연락|전화|알려|회신|문자).{0,6}(하기로|주기로|예정|하겠|주겠|한다고)|(?:고민|비교|상의|결정).{0,10}재연락\s*예정/.test(t);
+      var waiting=/(?:상의|고민|비교) 후 연락 주기로|(고객|차주|본인).{0,24}(연락|전화|알려|회신|문자).{0,6}(하기로|주기로|예정|하겠|주겠|한다고)|(?:고민|비교|상의|결정).{0,10}재연락\s*예정/.test(t);
       var promised=/(?:보내|발송|전송|전달|송부).{0,5}(요청|예정|드리기로|하기로)|(?:회신|연락|전화).{0,3}(요청|드리기로|주세요|부탁)|재고.{0,8}확인.{0,5}안내/.test(t);
       if (/발송 완료|전송 완료|이미 전달/.test(t) && !promised) {mat=false;weFollow=false;}
       if(waiting&&!promised){weFollow=false;mat=false;willCustomer=true;}
       if(/필름.{0,12}입고.{0,10}연락 요청|재고.{0,10}연락 요청/.test(t))mat=true;
       if(failedIds.has(c.id))mat=true;
+      if (/하이패스.{0,80}(택배|송장)|연락처.{0,12}문자.{0,8}보내|필름.{0,12}입고.{0,60}연락 요청/.test(t)) mat=true;
       if (mat) kinds.push('material');
       if (weFollow && !mat) kinds.push('reply');
       if (willCustomer && !weFollow && !mat) kinds.push('wait');
@@ -214,6 +292,7 @@
       if (!resv && pd.ms !== null && sod(pd.ms) >= today && sod(pd.ms) <= today + CFG.entrySoonDays * DAY && !check) kinds.push('entry');
 
       // 예약·완료되면 영업 회신은 닫고, 약속한 자료·재고 안내는 유지
+      if (cur && /취소|환불/.test(cur.status||'') && (!toMs(cur.timestamp) || toMs(cur.timestamp)>=at) && !/택배|사후|보증|환불.{0,12}(안내|회신|연락)/.test(t)) return;
       if (resv) kinds = kinds.filter(function (k) { return k !== 'reply' && k !== 'wait' && !(k === 'check' && /미정/.test(check)); });
       if (!kinds.length) return;
 
@@ -223,7 +302,7 @@
       if (kind === 'wait') due = sod(at) + CFG.waitNudgeDays * DAY;
       else if (kind === 'check') due = today;
       else if (kind === 'entry') due = Math.max(today, sod(pd.ms) - DAY);
-      else due = dueInfo.ms !== null && dueInfo.ms >= sod(at) ? dueInfo.ms : sod(at) + (kind === 'material' ? DAY : 0);
+      else due = dueInfo.ms !== null && dueInfo.ms >= sod(at) ? dueInfo.ms : sod(at);
 
       var lastSent = null;
       if (c.status === 'sent' && toMs(c.reviewedAt)) lastSent = { at: toMs(c.reviewedAt), label: '알림톡 발송' };
@@ -276,7 +355,7 @@
         evidenceSrc: '예약',
         due: d === today ? today : d - DAY,
         check: '',
-        lastSent: toMs(u.timestamp) ? { at: toMs(u.timestamp), label: (u.status === '예약' ? '예약금' : '예약확정') + ' 알림톡' } : null,
+        lastSent: toMs(u.alimtalkSentAt) ? { at: toMs(u.alimtalkSentAt), label: (u.status === '예약' ? '예약금' : '예약확정') + ' 알림톡' } : null,
         reservation: { state: '예약', entryMs: em },
         as: false,
         otherRecords: 0
@@ -309,11 +388,13 @@
       counts[it.view]++;
     });
 
+    items = strictReview(items,input.consultations||[],today);
     items.sort(function (a, b) {
       if (a.due !== b.due) return a.due - b.due;
       var order = { material: 0, reply: 1, entry: 2, check: 3, wait: 4 };
       return (order[a.kind] - order[b.kind]) || ((a.evidenceAt || 0) - (b.evidenceAt || 0));
     });
+    counts = reviewQueue(items,input.consultations||[],today);
     return { items: items, counts: counts, builtAt: now };
   }
 
@@ -451,6 +532,7 @@
       return '<button type="button" onclick="rtSetView(\'' + v + '\')" style="flex:1;min-height:44px;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;' +
         (on ? 'background:#1a1a2e;color:#fff' : 'background:#f2f2f5;color:#555') + '">' + label + ' ' + n + '</button>';
     };
+    var urgent = built.items.filter(it=>it.view==='check' && it.priority<=2);
     var html = '<div class="card" style="padding:14px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
         '<div class="card-title" style="margin:0">오늘 답드릴 분</div>' +
@@ -458,8 +540,11 @@
       '</div>' +
       (opts.banner ? '<div style="background:#fff8e1;border:1px solid #ffe082;color:#8d6e00;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px">' + esc(opts.banner) + '</div>' : '') +
       '<div style="display:flex;gap:6px;margin-bottom:10px">' + tab('todo', '답드릴 분', c.todo) + tab('wait', '대기', c.wait) + tab('check', '확인 필요', c.check) + '</div>';
+    if(view==='todo' && urgent.length){
+      html+='<button type="button" onclick="rtSetView(\'check\')" style="width:100%;min-height:44px;text-align:left;background:#fff5e5;color:#783d09;border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer">연락 전 먼저 확인 '+urgent.length+'건  ›</button>';
+    }
     if (!list.length) {
-      html += '<div style="text-align:center;color:#999;font-size:13px;padding:16px 0">' + (view === 'todo' ? '지금 답드릴 분이 없어요' : view === 'wait' ? '기다리는 건이 없어요' : '확인할 건이 없어요') + '</div>';
+      html += '<div style="text-align:center;color:#999;font-size:13px;padding:16px 0">' + (view === 'todo' ? '현재 기록상 바로 연락할 분이 없어요' : view === 'wait' ? '기다리는 건이 없어요' : '확인할 건이 없어요') + '</div>';
     } else {
       html += list.map(function (it) { return renderCard(it, esc); }).join('');
     }
@@ -482,7 +567,7 @@
     var color = KIND_COLOR[it.kind] || '#555';
     var meta = [];
     if (it.evidenceAt) meta.push('근거 ' + hm(it.evidenceAt) + ' ' + it.evidenceSrc);
-    meta.push(it.lastSent ? '최근 전송 ' + md(it.lastSent.at) + ' ' + it.lastSent.label : '전송 기록 없음');
+    meta.push(it.lastSent ? '최근 전송 ' + md(it.lastSent.at) + ' ' + it.lastSent.label : '발송 여부 미확인');
     if (it.reservation && it.reservation.state) meta.push(it.reservation.state + (it.reservation.entryMs ? ' ' + md(it.reservation.entryMs) : ''));
     if (it.as) meta.push('AS');
     if (it.otherRecords) meta.push('같은 번호 다른 기록 ' + it.otherRecords + '건(후보)');
