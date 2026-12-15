@@ -2815,7 +2815,7 @@ function renderCalendar() {
     cells += `<div onclick="showCalendarDay('${dateStr}')" style="min-height:52px;border-radius:8px;padding:4px;cursor:pointer;background:${isToday?'#e3f2fd':events.length?'#fff8e1':'transparent'};border:${isToday?'2px solid #1a73e8':'1px solid #eee'};overflow:hidden;min-width:0;box-sizing:border-box">
       <div style="font-size:12px;font-weight:${isToday?'700':'400'};color:${color};text-align:center">${d}</div>
       ${consultCount?`<div style="font-size:9px;background:#9e9e9e;color:white;border-radius:3px;padding:1px 3px;margin-top:2px;text-align:center;font-weight:600">상담 ${consultCount}</div>`:''}
-      ${events.map(e=>`<div style="font-size:10px;background:#ff9800;color:white;border-radius:3px;padding:1px 3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%">${esc(e.carType||'차종 미정')}${bookingWish(e)?'<br>희망일':''}${e.voiceTime?'<br>'+esc(e.voiceTime):''}</div>`).join('')}
+      ${events.map(e=>`<div style="font-size:10px;background:#ff9800;color:white;border-radius:3px;padding:1px 3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%">${esc(e.carType||'차종 미정')}${e.voiceTime?'<br>'+esc(e.voiceTime):''}</div>`).join('')}
     </div>`;
   }
   document.getElementById('calendar-grid').innerHTML = cells;
@@ -2825,7 +2825,6 @@ function renderCalendar() {
 }
 
 // Origin details are fetched only when a specific calendar card is opened.
-function bookingWish(c){return /^자동\(통화 희망일/.test(c.entryDateSource||'')&&!c.doneDate&&!/확정|예약안내|완료/.test(c.status||'');}
 function bookingChannel(c){
   if(c.voiceRecordId)return '웹 음성 녹음';
   if(c.naverBookingKey||c.sourceCode==='nbk'||c.sourceForm==='네이버 예약 알림')return '네이버 예약';
@@ -2838,8 +2837,7 @@ function bookingChannel(c){
   return c.linkedConsultId?'상담 기록 연결':c._type==='reservation'?'예약 목록':'경로 미기록';
 }
 function bookingButton(c){
-  const wish=bookingWish(c);
-  return '<button type="button" data-booking-origin style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;margin:9px 0;padding:11px;border:0;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;background:'+(wish?'#fff0cf;color:#794500':'#e5edf9;color:#16365e')+'"><span>'+esc(bookingChannel(c))+(wish?' · 입고 희망일':'')+'</span><span>상담 내용 보기 ›</span></button>';
+  return '<button type="button" data-booking-origin style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;margin:9px 0;padding:11px;border:0;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;background:#e5edf9;color:#16365e"><span>'+esc(bookingChannel(c))+'</span><span>상담 내용 보기 ›</span></button>';
 }
 function bookingPhone(x){return String(x||'').replace(/\D/g,'').replace(/^82/,'0');}
 function bookingMatch(c,rows){
@@ -2894,8 +2892,7 @@ async function showBookingOrigin(c){
   const channel=bookingChannel(c);
   line('차량 · 일정',[c.carType,c.entryDate||c.date,c.voiceTime].filter(Boolean).join(' · '));
   const origin=line('등록 경로',channel);
-  if(bookingWish(c))line('날짜 근거',(c.entryDateSource||'')+'\n통화에서 나온 희망일입니다. 이 기록만으로는 예약 확정을 확인할 수 없습니다.');
-  else line('날짜 근거',c.entryDateSource);
+  line('날짜 근거',String(c.entryDateSource||'').replace(/입고\s*희망일/g,'입고일').replace(/희망일/g,'일자').replace(/희망/g,''));
   if(c.source&&c.source!==channel)line('기록된 유입 경로',c.source);
   line('작업 내용',c.summary||c.work);
   line('고객 카드 메모',c.note);
@@ -7433,7 +7430,7 @@ function renderAICardEdit(d) {
       <input class="ai-edit-input" id="edit-services-${d.id}" value="${esc(services)}" placeholder="LX 풀시공, 유리막">
       <label style="font-size:11px;color:#888;display:block;margin-bottom:4px">예상견적 (만원)</label>
       <input class="ai-edit-input" id="edit-estPrice-${d.id}" type="number" value="${d.estPrice ? Math.round(Number(d.estPrice)/10000) : ''}" placeholder="270">
-      <label style="font-size:11px;color:#888;display:block;margin-bottom:4px">입고희망일</label>
+      <label style="font-size:11px;color:#888;display:block;margin-bottom:4px">입고일</label>
       <input class="ai-edit-input" id="edit-preferredDate-${d.id}" value="${esc(d.preferredDate || '')}" placeholder="5/14 오후">
       <label style="font-size:11px;color:#888;display:block;margin-bottom:4px">메모</label>
       <input class="ai-edit-input" id="edit-note-${d.id}" value="${esc(d.note || '')}" placeholder="메모">
@@ -7589,7 +7586,7 @@ function openAIConfirmForm(docId) {
         '<div class="card-title">상담 내용</div>' +
         '<div class="form-group"><label>시공/문의</label><textarea id="aicf-summary" style="height:70px;resize:none">' + esc(fSummary) + '</textarea></div>' +
         '<div class="form-group"><label>예상견적 (만원)</label><input type="number" id="aicf-est" inputmode="numeric" value="' + esc(fEst) + '" placeholder="0"></div>' +
-        '<div class="form-group"><label>입고희망일 ' + (rawDateHint ? '<span style="font-size:11px;color:#888;font-weight:400">' + rawDateHint + '</span>' : '') + '</label><input type="date" id="aicf-entryDate" value="' + fDate + '"></div>' +
+        '<div class="form-group"><label>입고일 ' + (rawDateHint ? '<span style="font-size:11px;color:#888;font-weight:400">' + rawDateHint + '</span>' : '') + '</label><input type="date" id="aicf-entryDate" value="' + fDate + '"></div>' +
         '<div class="form-group"><label>특이사항</label><textarea id="aicf-note" style="height:60px;resize:none">' + esc(fNote) + '</textarea></div>' +
       '</div>' +
       '<div class="card">' +
