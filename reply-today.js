@@ -723,7 +723,7 @@
     var color = KIND_COLOR[it.kind] || '#555';
     var meta = [];
     if (it.evidenceAt) meta.push('근거 ' + hm(it.evidenceAt) + ' ' + it.evidenceSrc);
-    meta.push(it.lastSent ? '최근 기록 ' + hm(it.lastSent.at) + ' ' + it.lastSent.label : '발송 여부 미확인');
+    if (it.lastSent || !it.receipt) meta.push(it.lastSent ? '최근 기록 ' + hm(it.lastSent.at) + ' ' + it.lastSent.label : '발송 여부 미확인');
     if (it.receipt) meta.push(it.receipt);
     if (it.reservation && it.reservation.state) meta.push(it.reservation.state + (it.reservation.entryMs ? ' ' + md(it.reservation.entryMs) : ''));
     if (it.as) meta.push('AS');
