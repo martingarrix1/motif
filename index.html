@@ -76,7 +76,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-storage-compat.js"></script>
-<script src="reply-today.js?v=1215b"></script>
+<script src="reply-today.js?v=1215strict1"></script>
 <script>
 // 전역 변수 (var: 선언 순서와 무관하게 안전)
 var scanImageData = null;
@@ -1169,6 +1169,7 @@ function startFirestoreSubscriptions() {
     allCustomers = [];
     snap.forEach(doc => { const d = doc.data(); if (!isDeleted(d)) allCustomers.push(d); });
     allCustomers.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+    rtSyncBookings();
     if (document.getElementById('page-customers').classList.contains('active')) {
       displayCount = displayCount || 30;
       renderCustomersRespectingSearch();   // 검색 중이면 검색 결과 유지
@@ -1202,6 +1203,7 @@ function startFirestoreSubscriptions() {
   db.collection('reservations').onSnapshot(snap => {
     allReservations = [];
     snap.forEach(doc => allReservations.push(doc.data()));
+    rtSyncBookings();
     if (document.getElementById('page-calendar').classList.contains('active')) renderCalendar();
   }, err => console.error('reservations 구독 에러:', err));
 }
@@ -3188,6 +3190,24 @@ function rtLocalKey(){return RT_LOCAL_KEY+'_'+(auth.currentUser?.uid||'none')}
 function _rtLocalState() { try { return JSON.parse(localStorage.getItem(rtLocalKey()) || '{}'); } catch (e) { return {}; } }
 function _rtSaveLocalState(o) { try { localStorage.setItem(rtLocalKey(), JSON.stringify(o)); return true; } catch (e) {return false;} }
 
+function rtSyncBookings() {
+  if (typeof _rt === 'undefined' || !_rt || !_rt.input || _rt.loading) return;
+  _rt.input.customers = allCustomers.filter(c => !isDeleted(c));
+  if (document.getElementById('page-todo')?.classList.contains('active')) {
+    _rtApply();
+    renderReplyToday();
+  }
+}
+
+function rtBookingRows(customers) {
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  const reservations = typeof allReservations === 'undefined' ? [] : allReservations;
+  const extra = reservations.filter(r => r.phone && r.carType && r.date >= today && !/취소|환불/.test(String(r.status || '')+' '+String(r.work || '')))
+    .map(r => ({phone:r.phone, carType:r.carType, name:r.name, status:'예약안내', timestamp:r.date+'_'+String(r.rowIndex||'')+'_r', entryDate:r.date}));
+  return customers.concat(extra);
+}
+
 async function loadReplyToday(force) {
   const box = document.getElementById('reply-today-section');
   if (!box || typeof ReplyToday === 'undefined' || _rt.loading) return;
@@ -3202,7 +3222,7 @@ async function loadReplyToday(force) {
     const consultations = [];
     _rt.consults = {};
     res[0].forEach(function (doc) { consultations.push(Object.assign({},doc.data(),{id:doc.id})); _rt.consults[doc.id] = doc.data(); });
-    let customers = allCustomers;
+    let customers = allCustomers.filter(c => !isDeleted(c));
     if (!customers || !customers.length) {
       const us = await db.collection('customers').get();
       customers = [];
@@ -3233,7 +3253,7 @@ async function loadReplyToday(force) {
 // 상태가 바뀌면 다시 계산 (서버 다시 안 부름)
 function _rtApply() {
   if (_rt.input) {
-    _rt.built = ReplyToday.build({ consultations: _rt.input.consultations, customers: allCustomers && allCustomers.length ? allCustomers : _rt.input.customers, followups: _rt.followups, now: Date.now() });
+    _rt.built = ReplyToday.build({ consultations: _rt.input.consultations, customers: rtBookingRows(_rt.input.customers), followups: _rt.followups, now: Date.now() });
     return;
   }
   if (!_rt.built) return;   // 캐시 목록만 있을 때: 화면 상태만 바꿈
