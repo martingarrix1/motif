@@ -106,7 +106,7 @@ const db = firebase.firestore();
 
 // 모바일 네트워크/인앱 브라우저에서 실시간 연결(WebChannel)이 막히는 문제 대응:
 // 연결이 안 되면 자동으로 롱폴링으로 전환 (PC는 그대로 빠른 방식 사용)
-db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+db.settings({ experimentalForceLongPolling: true, experimentalAutoDetectLongPolling: false, merge: true });
 
 // 오프라인 캐시: 한 번 받은 데이터는 기기에 저장 → 다음 실행 시 즉시 표시
 try { db.enablePersistence({ synchronizeTabs: true }).catch(function(){}); } catch(e) {}
@@ -2445,20 +2445,52 @@ function watchLiveCalendar(dateStr){
   for(const kind of ['customers','reservations']){
     const off=liveDayQuery(kind,dateStr).onSnapshot({includeMetadataChanges:true},snap=>acceptLiveCalendar(dateStr,kind,snap),err=>{
       if(dateStr!==liveCalendarDate)return;
-      liveCalendarError='실시간 연결 지연 · 자동 재시도 중';
+      if(!liveCalendarLastServer)liveCalendarError='실시간 연결 지연 · 자동 재시도 중';
       if(liveCalendarActive())renderCalendar();
     });
     liveCalendarOff.push(off);
   }
   refreshLiveCalendar();
 }
+// The authenticated Firestore REST query also works on networks where WebChannel
+// streaming is delayed. Read the same project and date, with the signed-in user's token.
+function liveCalendarDecode(v){
+  if(!v)return null;
+  if('stringValue' in v)return v.stringValue;
+  if('integerValue' in v)return Number(v.integerValue);
+  if('doubleValue' in v)return Number(v.doubleValue);
+  if('booleanValue' in v)return v.booleanValue;
+  if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(liveCalendarDecode);
+  if('mapValue' in v)return Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,liveCalendarDecode(x)]));
+  return null;
+}
+async function readLiveCalendarRest(kind,date,token){
+  const url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(firebaseConfig.projectId)+'/databases/(default)/documents:runQuery';
+  const structuredQuery={from:[{collectionId:kind}],where:{fieldFilter:{field:{fieldPath:kind==='customers'?'entryDate':'date'},op:'EQUAL',value:{stringValue:date}}}};
+  const abort=new AbortController();const timer=setTimeout(()=>abort.abort(),10000);
+  try{
+    const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({structuredQuery}),signal:abort.signal});
+    if(!response.ok)throw new Error('Calendar HTTP '+response.status);
+    const data=await response.json();
+    return data.filter(x=>x.document).map(x=>Object.fromEntries(Object.entries(x.document.fields||{}).map(([k,v])=>[k,liveCalendarDecode(v)])));
+  }finally{clearTimeout(timer);}
+}
 async function refreshLiveCalendar(){
   if(!liveCalendarDate||!liveCalendarActive()||liveCalendarFetching||!auth.currentUser)return;
   const date=liveCalendarDate;liveCalendarFetching=true;
   try{
-    const snaps=await Promise.all(['customers','reservations'].map(kind=>liveDayQuery(kind,date).get({source:'server'})));
+    let rows;
+    try{
+      const token=await auth.currentUser.getIdToken();
+      rows=await Promise.all(['customers','reservations'].map(kind=>readLiveCalendarRest(kind,date,token)));
+    }catch(restError){
+      console.warn('Calendar HTTPS refresh delayed:',restError.message);
+      const snaps=await Promise.all(['customers','reservations'].map(kind=>liveDayQuery(kind,date).get({source:'server'})));
+      rows=snaps.map(calendarRows);
+    }
     if(date!==liveCalendarDate)return;
-    calendarCustomers=calendarRows(snaps[0]);liveCalendarReservations=calendarRows(snaps[1]);
+    calendarCustomers=rows[0];liveCalendarReservations=rows[1];
     liveCalendarCustomersReady=liveCalendarReservationsReady=true;
     liveCalendarLastServer=new Date().toLocaleTimeString('ko-KR',{hour12:false});liveCalendarError='';
     if(liveCalendarActive())renderCalendar();
@@ -4560,7 +4592,7 @@ let allInsurance = [];
 let insFilter = '전체';
 let insSelectedStatus = '미청구';
 
-async // ═══════════════ 보증서 스캔 (솔라가드 화면 → 시공완료 알림톡) ═══════════════
+// ═══════════════ 보증서 스캔 (솔라가드 화면 → 시공완료 알림톡) ═══════════════
 
 function initScan() {
   scanImageData = null;
