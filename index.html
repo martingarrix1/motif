@@ -1167,6 +1167,7 @@ let crmSubs=[];
 function stopCrmSubscriptions(){
   crmSubs.splice(0).forEach(fn=>fn());_subscriptionsStarted=false;
   allCustomers=[];allReservations=[];
+  if(liveCalendarDate)stopLiveCalendar();
 }
 function startFirestoreSubscriptions() {
   if (_subscriptionsStarted) return;
@@ -2414,6 +2415,59 @@ let calendarMonth = new Date().getMonth();
 function calendarPrev() { calendarMonth--; if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; } loadCalendar(); }
 function calendarNext() { calendarMonth++; if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; } loadCalendar(); }
 
+// Date-scoped live subscriptions keep an open calendar day up to date.
+let liveCalendarDate = '';
+let liveCalendarOff = [];
+let liveCalendarCustomersReady = false;
+let liveCalendarReservationsReady = false;
+let liveCalendarReservations = [];
+let liveCalendarLastServer = '';
+let liveCalendarError = '';
+let liveCalendarFetching = false;
+function liveCalendarActive(){return document.getElementById('page-calendar')?.classList.contains('active');}
+function stopLiveCalendar(){
+  liveCalendarOff.splice(0).forEach(fn=>fn());
+  liveCalendarDate=''; calendarCustomers=[]; liveCalendarReservations=[];
+  liveCalendarCustomersReady=liveCalendarReservationsReady=false;
+  liveCalendarLastServer=''; liveCalendarError='';
+}
+function calendarRows(snap){return snap.docs.map(doc=>doc.data());}
+function acceptLiveCalendar(dateStr,kind,snap) {
+  if (dateStr!==liveCalendarDate || snap.metadata?.fromCache) return;
+  if(kind==='customers'){calendarCustomers=calendarRows(snap);liveCalendarCustomersReady=true;}
+  else {liveCalendarReservations=calendarRows(snap);liveCalendarReservationsReady=true;}
+  if(liveCalendarCustomersReady&&liveCalendarReservationsReady){liveCalendarLastServer=new Date().toLocaleTimeString('ko-KR',{hour12:false});liveCalendarError='';}
+  if(liveCalendarActive())renderCalendar();
+}
+function liveDayQuery(kind,dateStr){return db.collection(kind).where(kind==='customers'?'entryDate':'date','==',dateStr);}
+function watchLiveCalendar(dateStr){
+  stopLiveCalendar();liveCalendarDate=dateStr;
+  for(const kind of ['customers','reservations']){
+    const off=liveDayQuery(kind,dateStr).onSnapshot({includeMetadataChanges:true},snap=>acceptLiveCalendar(dateStr,kind,snap),err=>{
+      if(dateStr!==liveCalendarDate)return;
+      liveCalendarError='실시간 연결 지연 · 자동 재시도 중';
+      if(liveCalendarActive())renderCalendar();
+    });
+    liveCalendarOff.push(off);
+  }
+  refreshLiveCalendar();
+}
+async function refreshLiveCalendar(){
+  if(!liveCalendarDate||!liveCalendarActive()||liveCalendarFetching||!auth.currentUser)return;
+  const date=liveCalendarDate;liveCalendarFetching=true;
+  try{
+    const snaps=await Promise.all(['customers','reservations'].map(kind=>liveDayQuery(kind,date).get({source:'server'})));
+    if(date!==liveCalendarDate)return;
+    calendarCustomers=calendarRows(snaps[0]);liveCalendarReservations=calendarRows(snaps[1]);
+    liveCalendarCustomersReady=liveCalendarReservationsReady=true;
+    liveCalendarLastServer=new Date().toLocaleTimeString('ko-KR',{hour12:false});liveCalendarError='';
+    if(liveCalendarActive())renderCalendar();
+  }catch(e){if(date===liveCalendarDate){liveCalendarError='서버 연결 지연 · 자동 재시도 중';if(liveCalendarActive())renderCalendar();}}
+  finally{liveCalendarFetching=false;}
+}
+setInterval(()=>{if(document.visibilityState==='visible')refreshLiveCalendar()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLiveCalendar()});
+window.addEventListener('online',refreshLiveCalendar);
 function renderCalendar() {
   // 캘린더 DOM 미준비 시 안전하게 종료 (에러로 렌더 중단 방지)
   const _grid = document.getElementById('calendar-grid');
@@ -2444,6 +2498,14 @@ function renderCalendar() {
       }
     }
   });
+  if(liveCalendarDate&&(liveCalendarCustomersReady||liveCalendarReservationsReady)){
+    const k=liveCalendarDate;
+    const old=entryMap[k]||[];
+    const a=liveCalendarCustomersReady?calendarCustomers.map(c=>({...c,_type:'customer'})):old.filter(c=>c._type==='customer');
+    const b=liveCalendarReservationsReady?liveCalendarReservations.map(r=>({...r,_type:'reservation'})):old.filter(c=>c._type==='reservation');
+    const seen=new Set();
+    entryMap[k]=[...a,...b].filter(c=>{const key=(c.phone||'')+'_'+(c.name||'')+'_'+(c.carType||'');if(seen.has(key))return false;seen.add(key);return true;});
+  }
   // 상담일(timestamp 날짜) 기준 상담 건수 맵 — 입고와 별개로 표시
   const consultMap = {};
   const consultSeen = new Set();
@@ -2475,10 +2537,13 @@ function renderCalendar() {
     </div>`;
   }
   document.getElementById('calendar-grid').innerHTML = cells;
-  document.getElementById('calendar-events').innerHTML = '';
+  const selectedMonth=y+'-'+String(m+1).padStart(2,'0')+'-';
+  if(liveCalendarDate.startsWith(selectedMonth))showCalendarDay(liveCalendarDate);
+  else {if(liveCalendarDate)stopLiveCalendar();document.getElementById('calendar-events').innerHTML='';}
 }
 
 function showCalendarDay(dateStr) {
+  if(liveCalendarDate!==dateStr)watchLiveCalendar(dateStr);
   document.querySelectorAll('#calendar-grid > div').forEach(el => {
     const isToday = el.style.border.includes('2px solid #1a73e8');
     if (!isToday) el.style.border = '1px solid #eee';
@@ -2490,7 +2555,7 @@ function showCalendarDay(dateStr) {
       el.style.border = '2px solid #e53935';
     }
   });
-  const src = calendarCustomers.length ? calendarCustomers : allCustomers;
+  const src = liveCalendarDate===dateStr&&liveCalendarCustomersReady ? calendarCustomers : allCustomers;
   const custSeen = new Set();
   const custEvents = src.filter(c => {
     if (c.entryDate !== dateStr) return false;
@@ -2499,7 +2564,7 @@ function showCalendarDay(dateStr) {
     custSeen.add(key);
     return true;
   }).map(c => ({...c, _type:'customer'}));
-  const resEvents = allReservations.filter(r => {
+  const resEvents = (liveCalendarDate===dateStr&&liveCalendarReservationsReady?liveCalendarReservations:allReservations).filter(r => {
     if (r.date !== dateStr) return false;
     const key = (r.name||'') + '_' + (r.phone||'') + '_' + (r.carType||'');
     if (custSeen.has(key)) return false;
@@ -2550,6 +2615,7 @@ function showCalendarDay(dateStr) {
   const el = document.getElementById('calendar-events');
   el.innerHTML = `<div class="card">
     <div style="font-size:14px;font-weight:700;margin-bottom:10px">🚗 ${dateStr} 입고 (${events.length}건)</div>
+    <div role="status" style="font-size:11px;color:#777;margin:-4px 0 10px">${esc(liveCalendarError|| (liveCalendarLastServer?'실시간 동기화 · '+liveCalendarLastServer:'서버 일정 확인 중…'))}</div>
     ${events.length ? events.map(c=> c._type === 'reservation' ? `
       <div style="background:#e8f5e9;border-radius:8px;padding:12px;margin-bottom:8px;border:1px solid #c8e6c9">
         <div style="display:flex;justify-content:space-between;align-items:center">
