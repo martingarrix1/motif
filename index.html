@@ -538,6 +538,7 @@ function doLogout() {
         <div style="font-size:12px;font-weight:700;color:#555;padding:4px">금</div>
         <div style="font-size:12px;font-weight:700;color:#1a73e8;padding:4px">토</div>
       </div>
+      <div id="cancelled-calls"></div>
       <div id="voice-action-box"></div>
       <div id="voice-review-calendar"></div>
       <div id="calendar-grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px"></div>
@@ -1537,7 +1538,7 @@ function renderCustomers(data) {
         <div class="customer-car">${esc(c.carType)} · <span onclick="phoneAction('${c.phone}')" style="cursor:pointer;text-decoration:underline dotted">${esc(c.phone)}</span></div>
         ${c.summary ? `<div style="font-size:clamp(12px,3vw,14px);color:#999;margin-top:4px;line-height:1.5">${esc(c.summary)}</div>` : ''}
         <div class="customer-meta">
-          ${c.entryDate ? `<span style="font-size:12px;color:#e65100;font-weight:600">🚗 ${(d=>d.getMonth()+1+'.'+(d.getDate()))(new Date(c.entryDate))}</span>` : ''}
+          ${linkedCallCancellation(c,c.entryDate)?'<span>문자·네이버 취소 확인 · 입고 제외</span>':c.entryDate ? `<span style="font-size:12px;color:#e65100;font-weight:600">🚗 ${(d=>d.getMonth()+1+'.'+(d.getDate()))(new Date(c.entryDate))}</span>` : ''}
           ${c.doneDate ? `<span style="font-size:12px;color:#2e7d32;font-weight:600">✅ 시공 ${esc(c.doneDate)}</span>` : ''}
           ${c.estPrice ? `<span class="price-text">${esc(c.estPrice)}만원</span>` : ''}
         </div>
@@ -2698,7 +2699,14 @@ setInterval(()=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshMonth(monthFeed)});
 window.addEventListener('online',()=>refreshMonth(monthFeed));
 // Only exclude a definitive cancellation for the displayed slot.
+function linkedCallCancellation(c,date){
+  const hint=String(c.motifCallCancelV1||'').split('|');
+  return !!date&&c.entryDate===date&&c.sourceForm==='call'&&c.name==='VIP'&&
+    String(c.entryDateSource||'').startsWith('자동(통화 희망일')&&!c.doneDate&&['','기록'].includes(c.status||'')&&
+    hint.length===3&&hint[0]===date&&!!c.linkedConsultId&&hint[1]===c.linkedConsultId&&!!hint[2];
+}
 function activeCalendarBooking(c,date){
+  if(linkedCallCancellation(c,date))return false;
   if(!date)return false;
   if(/^(?:예약\s*)?취소(?:완료)?$/.test((c.status||'').trim())&&(!c.cancelledEntryDate||c.cancelledEntryDate===date))return false;
   if(!(c.naverBookingKey||c.sourceCode==='nbk'||c.sourceForm==='네이버 예약 알림'))return true;
@@ -2757,6 +2765,32 @@ function renderCalendar() {
     consultMap[day] = (consultMap[day] || 0) + 1;
   });
 
+  const excluded=document.getElementById('cancelled-calls');
+  if(excluded){
+    const rows=monthRows('customers',allCustomers).filter(c=>linkedCallCancellation(c,c.entryDate)&&c.entryDate.startsWith(calendarPrefix()));
+    const open=excluded.querySelector?.('details')?.open;
+    excluded.innerHTML=rows.length?'<details '+(open?'open':'')+' style="padding:8px;color:#555;font-size:12px"><summary>문자·네이버 취소 확인 · 입고 제외 '+rows.length+'건</summary></details>':'';
+    for(const c of rows){
+      const el=document.createElement('button');
+      el.type='button';el.style.cssText='display:block;padding:10px;margin-top:6px;border:0;border-radius:6px';
+      el.textContent=c.entryDate+' · 끝번호 '+String(c.phone||'').slice(-4)+' · 입고 다시 표시';
+      el.onclick=async()=>{
+        if(!confirm('이 통화 기록을 입고 목록에 다시 표시할까요? 네이버 예약은 변경되지 않습니다.'))return;
+        el.disabled=true;
+        try{
+          const snap=await db.collection('customers').where('timestamp','==',c.timestamp).get({source:'server'});
+          if(snap.size!==1)throw Error();
+          await db.runTransaction(async tx=>{
+            const ref=snap.docs[0].ref,cur=(await tx.get(ref)).data();
+            if(!cur||cur.motifCallCancelV1!==c.motifCallCancelV1||!linkedCallCancellation(cur,c.entryDate))throw Error();
+            tx.update(ref,{motifCallCancelV1:'keep|'+c.motifCallCancelV1});
+          });
+          refreshMonth(monthFeed);showToast('입고 다시 표시를 저장했습니다.');
+        }catch{el.disabled=false;showToast('재표시 실패 · 최신 내역을 확인해 주세요.');}
+      };
+      excluded.querySelector('details').append(el);
+    }
+  }
   const pendingVoice=document.getElementById('voice-review-calendar');
   if(pendingVoice){
     const month=y+'-'+String(m+1).padStart(2,'0')+'-';
