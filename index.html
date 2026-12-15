@@ -76,6 +76,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-storage-compat.js"></script>
+<script src="reply-today.js?v=1215b"></script>
 <script>
 // 전역 변수 (var: 선언 순서와 무관하게 안전)
 var scanImageData = null;
@@ -136,7 +137,7 @@ auth.onAuthStateChanged(function(user) {
     }
   } else {
     loginScreen.style.display = 'flex';
-    appBody.style.display = 'none';
+    appBody.style.display = 'none'; if(typeof _rt!=='undefined' && _rt){_rt.built=null;_rt.input=null;_rt.consults={};_rt.followups={};document.getElementById('reply-today-section')?.replaceChildren();}
   }
 });
 
@@ -503,6 +504,7 @@ function doLogout() {
   </div>
 
   <div id="page-todo" class="page">
+    <div id="reply-today-section"></div>
     <div class="card">
       <div class="card-title">할일 추가</div>
       <div class="form-group">
@@ -1142,21 +1144,9 @@ async function updateCustomerInFirebase(timestamp, updates) {
   const fullData = { ...c, ...updates, timestamp };
   const docId = timestamp.replace(/[^0-9a-zA-Z]/g, '_');
   const refs = await findCustomerDocs(timestamp);
-  if (c.name && c.carType) {
-    try {
-      const snap = await db.collection('customers')
-        .where('name','==',c.name).where('carType','==',c.carType).get();
-      // 2026-12-13: 이름이 대부분 VIP라 이름+차종만 같으면 다른 손님 기록까지 지워졌음 → 번호(뒤 8자리)도 같을 때만
-      const p8 = v => String(v || '').replace(/[^0-9]/g, '').slice(-8);
-      snap.forEach(doc => {
-        if (refs.some(r => r.path === doc.ref.path)) return;
-        if (p8(c.phone).length === 8 && p8(doc.data().phone) !== p8(c.phone)) return;
-        refs.push(doc.ref);
-      });
-    } catch(e) {}
-  }
-  for (const ref of refs) { try { await ref.delete(); } catch(e) {} }
-  await db.collection('customers').doc(docId).set(fullData);
+  if(refs.length>1) throw Error('같은 시각의 고객 기록이 여러 건입니다. 기록을 확인해 주세요.');
+  if(refs.length===1) return refs[0].update(updates);
+  await db.collection('customers').doc(docId).set(fullData,{merge:true});
 }
 
 // allCustomers / allAftercare / allReservations 는 최상단에서 var로 선언됨
@@ -1300,7 +1290,7 @@ function showPage(page, btn) {
 // 인증 전 실행하면 Firestore 데이터가 비어 캘린더 등이 빈 채로 뜨는 문제가 있었습니다.
 function _restoreLastPage() {
   try {
-    const last = localStorage.getItem('motif_last_page');
+    const last = location.hash==='#todo' ? 'todo' : localStorage.getItem('motif_last_page'); if(location.hash==='#todo')history.replaceState(null,'',location.pathname+location.search);
     if (last && last !== 'consult') {
       const navBtn = document.getElementById('nav-' + last);
       showPage(last, navBtn);
@@ -3179,12 +3169,176 @@ function renderTodos() {
 async function initTodo() {
   const dateInput = document.getElementById('todo-date');
   if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0,10);
+  loadReplyToday();
   if (!_todoLoaded) {
     document.getElementById('todo-list').innerHTML = '<div class="loading">⚡ 불러오는 중...</div>';
     await loadTodosFromFirebase();
   }
   renderTodos();
 }
+
+// ─── 오늘 답드릴 분 (reply-today.js 사용) ───────────────────
+// 읽기: consultations(최근 21일) · customers(이미 구독 중인 allCustomers) · replyFollowups
+// 쓰기: replyFollowups/{key} 에 상태만 저장 (완료 · 미루기 · 되돌리기). 고객 정보 · 알림톡 발송 없음.
+var _rt = { built: null, input: null, view: 'todo', followups: {}, consults: {}, loading: false, banner: '' };
+var RT_LOCAL_KEY = 'motif_rt_state_v1';   // 서버 저장이 막히면 이 폰에만 상태 보관
+
+
+function rtLocalKey(){return RT_LOCAL_KEY+'_'+(auth.currentUser?.uid||'none')}
+function _rtLocalState() { try { return JSON.parse(localStorage.getItem(rtLocalKey()) || '{}'); } catch (e) { return {}; } }
+function _rtSaveLocalState(o) { try { localStorage.setItem(rtLocalKey(), JSON.stringify(o)); return true; } catch (e) {return false;} }
+
+async function loadReplyToday(force) {
+  const box = document.getElementById('reply-today-section');
+  if (!box || typeof ReplyToday === 'undefined' || _rt.loading) return;
+  _rt.loading = true;
+  if (!_rt.built) box.innerHTML = '<div class="card"><div class="loading">⚡ 답드릴 분 확인 중...</div></div>';
+  try {
+    const since = new Date(Date.now() - ReplyToday.CFG.lookbackDays * 86400000);
+    const res = await Promise.all([
+      db.collection('consultations').where('recordedAt', '>=', since).get(),
+      db.collection('replyFollowups').get().catch(function () { return null; })
+    ]);
+    const consultations = [];
+    _rt.consults = {};
+    res[0].forEach(function (doc) { consultations.push(Object.assign({},doc.data(),{id:doc.id})); _rt.consults[doc.id] = doc.data(); });
+    let customers = allCustomers;
+    if (!customers || !customers.length) {
+      const us = await db.collection('customers').get();
+      customers = [];
+      us.forEach(function (doc) { const d = doc.data(); if (!isDeleted(d)) customers.push(d); });
+    }
+    const fups = Object.assign({}, _rtLocalState());
+    if (res[1]) res[1].forEach(function (doc) { if(!fups[doc.id] || fups[doc.id].updatedAt <= doc.data().updatedAt) fups[doc.id] = doc.data(); });
+    _rt.followups = fups;
+    _rt.input = { consultations: consultations, customers: customers };
+    _rt.banner = '';
+    _rtApply();
+
+  } catch (e) {
+    console.error('[답드릴 분]', e);
+
+    if (!_rt.built) {
+      _rt.loading = false;
+      box.innerHTML = '<div class="card"><div class="loading" style="color:#c62828">답드릴 분을 불러오지 못했어요</div>' +
+        '<button type="button" onclick="loadReplyToday(true)" style="width:100%;min-height:44px;border:none;border-radius:10px;background:#f2f2f5;font-family:inherit;font-weight:700;cursor:pointer">다시 시도</button></div>';
+      return;
+    }
+    _rt.banner = '불러오기 실패 · 이전에 확인한 건만 표시합니다';
+  }
+  _rt.loading = false;
+  renderReplyToday();
+}
+
+// 상태가 바뀌면 다시 계산 (서버 다시 안 부름)
+function _rtApply() {
+  if (_rt.input) {
+    _rt.built = ReplyToday.build({ consultations: _rt.input.consultations, customers: allCustomers && allCustomers.length ? allCustomers : _rt.input.customers, followups: _rt.followups, now: Date.now() });
+    return;
+  }
+  if (!_rt.built) return;   // 캐시 목록만 있을 때: 화면 상태만 바꿈
+  const c = { todo: 0, wait: 0, check: 0, hidden: 0 };
+  _rt.built.items.forEach(function (it) {
+    const f = _rt.followups[it.key];
+    const hide = f && (f.state === 'done' || (f.state === 'snoozed' && f.snoozeUntil > Date.now()));
+    it.state = hide ? f.state : 'open';
+    it.snoozeUntil = f && f.snoozeUntil || null;
+    it.view = hide ? 'hidden' : (it.kind === 'check' ? 'check' : it.kind === 'wait' ? 'wait' : 'todo');
+    c[it.view]++;
+  });
+  _rt.built.counts = c;
+}
+
+function renderReplyToday() {
+  const box = document.getElementById('reply-today-section');
+  if (!box || !_rt.built) return;
+  box.innerHTML = ReplyToday.renderSection(_rt.built, _rt.view, esc, { banner: _rt.banner });
+  const week=new Date();week.setDate(week.getDate()-(week.getDay()+6)%7);
+  const w=ReplyToday.weeklyStats(_rt.built,_rt.followups,week.getTime(),_rt.input?.customers||[]);
+  const info=document.createElement('details');info.style.cssText='padding:12px;background:white;margin:8px 0 16px;border-radius:12px;font-size:14px';info.innerHTML='<summary>이번 주 회신 완료 '+w.done+' / '+w.promised+'건</summary><p>이번 주 통화에서 분류한 회신·자료 안내 기준입니다. 기한 내 완료 '+w.onTime+'건 · 이번 주 접수 중 예약·완료 기록 '+w.booked+'건</p>';box.appendChild(info);
+}
+
+function rtSetView(v) { _rt.view = v; renderReplyToday(); }
+
+function _rtItem(key) { return _rt.built && _rt.built.items.find(function (i) { return i.key === key; }); }
+
+async function _rtSetState(key, state) {
+  const prev = _rt.followups[key] ? Object.assign({}, _rt.followups[key]) : null;
+  const it = _rtItem(key);
+  const now = Date.now();
+  const rec = { state: state, updatedAt: now, kind: it ? it.kind : '', due: it ? it.due : null, evidenceAt: it ? (it.evidenceAt || null) : null };
+  if (state === 'done') rec.doneAt = now;
+  if (state === 'snoozed') rec.snoozeUntil = ReplyToday.snoozeUntil(now);
+  _rt.followups[key] = rec;
+  _rtApply(); renderReplyToday();
+  try {
+    await db.collection('replyFollowups').doc(key).set(rec);
+    const loc = _rtLocalState();
+    if (loc[key]) { delete loc[key]; _rtSaveLocalState(loc); }
+    return true;
+  } catch (e) {
+    if (e && e.code === 'permission-denied') {
+      const loc = _rtLocalState(); loc[key] = rec; if(!_rtSaveLocalState(loc)){ if(prev)_rt.followups[key]=prev;else delete _rt.followups[key];_rtApply();renderReplyToday();showToast('저장 실패 · 다시 시도해 주세요');return false;}
+      showToast('이 폰에만 저장됨 (서버 저장 권한 필요)');
+      return true;
+    }
+    if (prev) _rt.followups[key] = prev; else delete _rt.followups[key];
+    _rtApply(); renderReplyToday();
+    showToast('❌ 저장 실패 · 이전 상태로 되돌렸어요');
+    return false;
+  }
+}
+
+async function rtDone(key) { if (await _rtSetState(key, 'done')) _rtUndoBar('완료했어요', key); }
+async function rtSnooze(key) { if (await _rtSetState(key, 'snoozed')) _rtUndoBar('내일 아침에 다시 보여드려요', key); }
+async function rtUndo(key) { _rtHideUndoBar(); await _rtSetState(key, 'open'); }
+
+function _rtUndoBar(msg, key) {
+  _rtHideUndoBar();
+  const bar = document.createElement('div');
+  bar.id = 'rt-undo-bar';
+  bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10002;background:#1a1a2e;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.2)';
+  bar.innerHTML = '<span>' + esc(msg) + '</span><button type="button" style="min-height:44px;padding:0 16px;border:none;border-radius:10px;background:#fff;color:#1a1a2e;font-weight:700;font-family:inherit;cursor:pointer">되돌리기</button>';
+  bar.querySelector('button').onclick = function () { rtUndo(key); };
+  document.body.appendChild(bar);
+  bar._t = setTimeout(_rtHideUndoBar, 6000);
+}
+function _rtHideUndoBar() { const b = document.getElementById('rt-undo-bar'); if (b) { clearTimeout(b._t); b.remove(); } }
+
+// 열기: 기존 상담 확정 폼(💾 저장만 / 📤 등록+발송)을 그대로 쓴다. 자동 발송 없음.
+async function rtOpen(key) {
+  const it = _rtItem(key);
+  if (!it || !it.consultId) return;
+  const id = it.consultId;
+  try {
+    if (!aiConsultData[id]) {
+      let d = _rt.consults[id];
+      if (!d) { const snap = await db.collection('consultations').doc(id).get(); d = snap.exists ? snap.data() : null; }
+      if (!d) { showToast('❌ 상담 기록을 찾지 못했어요'); return; }
+      aiConsultData[id] = d;   // renderAIConsults는 pending만 그리므로 목록에는 안 섞임
+    }
+  } catch (e) { showToast('❌ ' + e.message); return; }
+  openAIConfirmForm(id);
+  // 회신 목록을 통해 열린 폼은 저장 전용
+  const sb = document.getElementById('aicf-submit-btn');
+  if(sb)sb.remove();
+}
+
+// 💾 저장만 뒤에 목록 갱신 (saveAIConfirmFormOnly 에서 호출)
+function _rtAfterConsultSave(docId, updates) {
+  if (_rt.consults[docId]) Object.assign(_rt.consults[docId], updates);
+  if (_rt.input) {
+    _rt.input.consultations.forEach(function (c) { if (c.id === docId) Object.assign(c, updates); });
+    _rtApply(); renderReplyToday();
+  }
+}
+
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') {
+    const p = document.getElementById('page-todo');
+    if (p && p.classList.contains('active')) loadReplyToday(true);
+  }
+});
 
 // ─── 메모 ────────────────────────────────────────────────
 
@@ -6639,6 +6793,8 @@ function renderAIConsults() {
   let docs = Object.keys(aiConsultData).map(function(id) {
     return Object.assign({ id: id }, aiConsultData[id]);
   });
+  // '오늘 답드릴 분'에서 연 처리된 상담은 이 목록에 섞지 않음
+  docs = docs.filter(function(d) { return !d.status || d.status === 'pending'; });
 
   // 고객탭 검색어가 있으면 AI 상담도 같이 필터링
   const _si = document.getElementById('search-input');
@@ -6970,6 +7126,7 @@ async function saveAIConfirmFormOnly(docId) {
     showToast('✅ 저장됨 (발송 안 함)');
     closeAIConfirmForm();
     renderAIConsults();
+    if (typeof _rtAfterConsultSave === 'function') _rtAfterConsultSave(docId, updates);
   } catch(e) {
     showToast('❌ 저장 실패: ' + e.message);
     btn.disabled = false; btn.textContent = '💾 저장만';
