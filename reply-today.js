@@ -269,6 +269,14 @@
     return counts;
   }
 
+  function evidenceFor(c) {
+    try {
+      const e=JSON.parse(c.motifEvidenceV1 || '{}'), t=toMs(c.recordedAt);
+      const ok=v=>Number.isSafeInteger(v)&&v>t&&v<=t+72*3600000;
+      return {sms:ok(e.sms)?e.sms:0, contact:ok(e.contact)?e.contact:0, link:ok(e.link)?e.link:0,
+        slot:Number.isSafeInteger(e.cancel)&&e.cancel>t&&Number.isSafeInteger(e.slot)&&e.slot>=e.cancel&&e.slot<e.cancel+366*DAY?e.slot:0};
+    } catch (_) { return {}; }
+  }
   function build(input) {
     var now = input.now || Date.now();
     var today = sod(now);
@@ -490,12 +498,29 @@
       return (order[a.kind] - order[b.kind]) || ((a.evidenceAt || 0) - (b.evidenceAt || 0));
     });
     counts = reviewQueue(items,input.consultations||[],today);
-    return { items: items, counts: counts, builtAt: now };
+    const rows=(input.consultations||[]).filter(c=>c&&c.status!=='discarded'&&c.motifEvidenceV1);
+    const receipts=new Map(rows.map(c=>[c.id,evidenceFor(c)]));
+    const slots=new Set();
+    receipts.forEach(e=>{if(e.slot)slots.add(e.slot);});
+    for(const it of items) {
+      const e=receipts.get(it.consultId);
+      if(!e||!it.phone||it.view==='hidden')continue;
+      if(e.sms) {
+        it.receipt='같은 번호 문자 발신함 '+hm(e.sms)+' · 수신 미확인';
+        if(e.contact&&/연락처/.test(it.action)){
+          it.receipt='전화번호 포함 문자 발신함 '+hm(e.contact)+' · 수신 미확인';
+          if(it.view==='check'&&it.priority===1&&!it.otherRecords&&e.contact>=it.evidenceAt&&e.contact-it.evidenceAt<600000&&!/실패|재발송|다시/.test(it.evidence)){
+            it.priority=3;it.action='연락처 문자 발신 기록 있음 · 내용 확인';
+          }
+        } else if(e.link&&/예약/.test(it.action))it.receipt='네이버 예약 링크 발신함 '+hm(e.link)+' · 예약 여부 별도 확인';
+      }
+    }
+    return { items: items, counts: counts, builtAt: now, slots:Array.from(slots).sort(), hasSms:[...receipts.values()].some(e=>e.sms) };
 
     function mkItem(o) {
       var c = o.c, r = o.r, cur = o.cur;
       var lastSent = null;
-      if (c.status === 'sent' && toMs(c.reviewedAt)) lastSent = { at: toMs(c.reviewedAt), label: '알림톡 발송' };
+      if (c.status === 'sent' && toMs(c.reviewedAt)) lastSent = { at: toMs(c.reviewedAt), label: '알림톡 요청 · 성공 미확인' };
       if (cur && cur.alimtalkSentAt && toMs(cur.alimtalkSentAt)) {
         var ct = toMs(cur.alimtalkSentAt);
         if (!lastSent || ct > lastSent.at) lastSent = { at: ct, label: (cur.status === '상담' ? '상담' : cur.status === '예약' ? '예약금' : '예약확정') + ' 알림톡' };
@@ -658,6 +683,10 @@
       '</div>' +
       (opts.banner ? '<div style="background:#fff8e1;border:1px solid #ffe082;color:#8d6e00;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px">' + esc(opts.banner) + '</div>' : '') +
       '<div style="display:flex;gap:6px;margin-bottom:10px">' + tab('todo', '답드릴 분', c.todo) + tab('wait', '대기', c.wait) + tab('check', '확인 필요', c.check) + '</div>';
+    if(view==='todo' && (built.hasSms || built.slots?.length)) {
+      html+='<div style="font-size:12px;color:#536277;margin:5px 0 10px;line-height:1.6">갤럭시 문자 발신함 대조 · 개인 카톡 발신 제외</div>';
+      if(built.slots?.length)html+='<details style="margin-bottom:10px;font-size:13px;color:#674702;background:#fff7e8;padding:12px;border-radius:10px"><summary style="cursor:pointer">네이버 취소 알림과 상담 날짜가 겹치는 시간대 '+built.slots.length+'건</summary><p>'+built.slots.map(hm).join(' · ')+'</p>예약자와 재예약 여부는 별도 확인해 주세요. 기존 예약은 유지됩니다.<br><a href="https://partner.booking.naver.com/bizes/748201/booking-list-view?bookingBusinessId=748201" target="_blank" rel="noopener noreferrer">네이버 예약 내역 보기</a></details>';
+    }
     if(view==='todo' && urgent.length){
       html+='<button type="button" onclick="rtSetView(\'check\')" style="width:100%;min-height:44px;text-align:left;background:#fff5e5;color:#783d09;border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer">연락 전 먼저 확인 '+urgent.length+'건  ›</button>';
     }
@@ -694,7 +723,8 @@
     var color = KIND_COLOR[it.kind] || '#555';
     var meta = [];
     if (it.evidenceAt) meta.push('근거 ' + hm(it.evidenceAt) + ' ' + it.evidenceSrc);
-    meta.push(it.lastSent ? '최근 전송 ' + md(it.lastSent.at) + ' ' + it.lastSent.label : '발송 여부 미확인');
+    meta.push(it.lastSent ? '최근 기록 ' + hm(it.lastSent.at) + ' ' + it.lastSent.label : '발송 여부 미확인');
+    if (it.receipt) meta.push(it.receipt);
     if (it.reservation && it.reservation.state) meta.push(it.reservation.state + (it.reservation.entryMs ? ' ' + md(it.reservation.entryMs) : ''));
     if (it.as) meta.push('AS');
     if (it.otherRecords) meta.push('같은 번호 다른 기록 ' + it.otherRecords + '건(후보)');

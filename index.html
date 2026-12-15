@@ -76,7 +76,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-storage-compat.js"></script>
-<script src="reply-today.js?v=1215strict2"></script>
+<script src="reply-today.js?v=1215evidence1"></script>
 <script>
 // 전역 변수 (var: 선언 순서와 무관하게 안전)
 var scanImageData = null;
@@ -7208,12 +7208,12 @@ async function submitAIConfirmForm(docId) {
     let r; try { r = JSON.parse(text); } catch(e) { r = (text.indexOf('ok') !== -1) ? 'ok' : text; }
     const ok = (r === 'ok') || (r && r.success) || (r && r.ok);
 
-    const newStatus = sendAlimtalk ? 'sent' : 'reviewed';
+    const newStatus = sendAlimtalk && ok ? 'sent' : 'reviewed';
     await db.collection('consultations').doc(docId).update({
       status: newStatus, reviewedAt: new Date()
     });
 
-    if (sendAlimtalk) showToast(ok ? '✅ 등록 + 📨 알림톡 발송 완료' : '✅ 등록 완료 (⚠️ 알림톡 확인 필요)');
+    if (sendAlimtalk) showToast(ok ? '등록 처리 · 알림톡 발송 결과는 별도 확인' : '등록 및 알림톡 처리 여부 확인 필요');
     else showToast('✅ 기록으로 등록 완료 (알림톡 미발송)');
 
     closeAIConfirmForm();
