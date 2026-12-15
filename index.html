@@ -1146,6 +1146,7 @@ async function findCustomerDocs(timestamp) {
 
 async function updateCustomerInFirebase(timestamp, updates) {
   const c = allCustomers.find(x => x.timestamp === timestamp) || {};
+  if(c.entryDateSource&&'entryDate' in updates&&c.entryDate!==updates.entryDate)updates.entryDateSource='CMS에서 날짜 직접 수정';
   const fullData = { ...c, ...updates, timestamp };
   const docId = timestamp.replace(/[^0-9a-zA-Z]/g, '_');
   const refs = await findCustomerDocs(timestamp);
@@ -1168,6 +1169,7 @@ let _subscriptionsStarted = false;
 let crmSubs=[];
 
 function stopCrmSubscriptions(){
+  document.getElementById('booking-origin')?.close();
   crmSubs.splice(0).forEach(fn=>fn());_subscriptionsStarted=false;
   allCustomers=[];allReservations=[];
   stopCalendarMonth();
@@ -1356,7 +1358,7 @@ async function submitConsult() {
   const fuzzyNote = fuzzyResult.fuzzyNote;
   const finalNote = fuzzyNote ? (note ? note + ' / 입고 ' + fuzzyNote : '입고 ' + fuzzyNote) : note;
   const ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  const newCustomer = { timestamp: ts, name, phone, carType, category, summary, estPrice, status, note: finalNote, deposit, ppf: ppfText, etc: combinedM, tintF, tintS1, tintS2, tintR, tintSun, entryDate, blackbox, battery, doneDate: '', source: (document.getElementById('source') ? document.getElementById('source').value : '') };
+  const newCustomer = { sourceForm:'consult-form', timestamp: ts, name, phone, carType, category, summary, estPrice, status, note: finalNote, deposit, ppf: ppfText, etc: combinedM, tintF, tintS1, tintS2, tintR, tintSun, entryDate, blackbox, battery, doneDate: '', source: (document.getElementById('source') ? document.getElementById('source').value : '') };
 
   // 알림톡 발송 여부 확인
   const sendAlimtalk = confirm(`📨 ${name} 고객님께 알림톡을 발송할까요?\n\n[확인] 발송 / [취소] 발송 안 함`);
@@ -2813,13 +2815,122 @@ function renderCalendar() {
     cells += `<div onclick="showCalendarDay('${dateStr}')" style="min-height:52px;border-radius:8px;padding:4px;cursor:pointer;background:${isToday?'#e3f2fd':events.length?'#fff8e1':'transparent'};border:${isToday?'2px solid #1a73e8':'1px solid #eee'};overflow:hidden;min-width:0;box-sizing:border-box">
       <div style="font-size:12px;font-weight:${isToday?'700':'400'};color:${color};text-align:center">${d}</div>
       ${consultCount?`<div style="font-size:9px;background:#9e9e9e;color:white;border-radius:3px;padding:1px 3px;margin-top:2px;text-align:center;font-weight:600">상담 ${consultCount}</div>`:''}
-      ${events.map(e=>`<div style="font-size:10px;background:#ff9800;color:white;border-radius:3px;padding:1px 3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%">${esc(e.carType||'차종 미정')}${e.voiceTime?'<br>'+esc(e.voiceTime):''}</div>`).join('')}
+      ${events.map(e=>`<div style="font-size:10px;background:#ff9800;color:white;border-radius:3px;padding:1px 3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%">${esc(e.carType||'차종 미정')}${bookingWish(e)?'<br>희망일':''}${e.voiceTime?'<br>'+esc(e.voiceTime):''}</div>`).join('')}
     </div>`;
   }
   document.getElementById('calendar-grid').innerHTML = cells;
   const selectedMonth=y+'-'+String(m+1).padStart(2,'0')+'-';
   if(liveCalendarDate.startsWith(selectedMonth))showCalendarDay(liveCalendarDate);
   else {if(liveCalendarDate)stopLiveCalendar();document.getElementById('calendar-events').innerHTML='';}
+}
+
+// Origin details are fetched only when a specific calendar card is opened.
+function bookingWish(c){return /^자동\(통화 희망일/.test(c.entryDateSource||'')&&!c.doneDate&&!/확정|예약안내|완료/.test(c.status||'');}
+function bookingChannel(c){
+  if(c.voiceRecordId)return '웹 음성 녹음';
+  if(c.naverBookingKey||c.sourceCode==='nbk'||c.sourceForm==='네이버 예약 알림')return '네이버 예약';
+  const keys=[c.sourceForm,c.sourceCode,c.channel,c.messageType,c.source,c.entryDateSource].filter(Boolean);
+  if(keys.some(k=>/^(sms|mms|문자(?:메시지| 상담)?|자동\(문자.*)$/i.test(k)))return '문자';
+  if(keys.some(k=>/^(kakao|카카오톡|카톡|카카오채널)$/i.test(k)))return '카카오톡';
+  if(c.callKind||keys.some(k=>/^(call|phone|전화|통화|전화 상담|통화 상담|자동\(통화.*)$/i.test(k)))return '전화 상담';
+  if(c.sourceForm==='calendar')return '달력 직접 입력';
+  if(c.sourceForm==='consult-form')return '상담 화면 입력';
+  return c.linkedConsultId?'상담 기록 연결':c._type==='reservation'?'예약 목록':'경로 미기록';
+}
+function bookingButton(c){
+  const wish=bookingWish(c);
+  return '<button type="button" data-booking-origin style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;margin:9px 0;padding:11px;border:0;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;background:'+(wish?'#fff0cf;color:#794500':'#e5edf9;color:#16365e')+'"><span>'+esc(bookingChannel(c))+(wish?' · 입고 희망일':'')+'</span><span>상담 내용 보기 ›</span></button>';
+}
+function bookingPhone(x){return String(x||'').replace(/\D/g,'').replace(/^82/,'0');}
+function bookingMatch(c,rows){
+  const phone=bookingPhone(c.phone),note=String(c.note||'').trim();
+  if(!/^01\d{8,9}$/.test(phone)||note.length<15)return null;
+  const found=rows.filter(r=>!r.voiceAction&&bookingPhone(r.phoneNumber)===phone&&String(r.note||'').trim()===note&&
+    (!r.callEntryDate||r.callEntryDate===c.entryDate)&&(!c.carType||!r.carType||c.carType.replace(/\s/g,'')===r.carType.replace(/\s/g,'')));
+  return found.length===1?found[0]:null;
+}
+async function bookingRecord(c,user,signal){
+  const id=c.voiceRecordId?'voice-'+c.voiceRecordId:c.linkedConsultId;
+  const phone=bookingPhone(c.phone);
+  if(!id&&(!/^01\d{8,9}$/.test(phone)||!c.note||!/^자동\(통화|^call$/.test(c.entryDateSource||c.sourceForm||'')))return null;
+  const base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(firebaseConfig.projectId)+'/databases/(default)/documents';
+  const headers={Authorization:'Bearer '+await user.getIdToken(),'Content-Type':'application/json'};
+  if(id){
+    if(!/^[^/]+$/.test(id)||id==='.'||id==='..')return null;
+    const res=await fetch(base+'/consultations/'+encodeURIComponent(id),{headers,signal,cache:'no-store'});
+    if(res.status===404)return null;
+    if(!res.ok)throw Error();
+    const row=liveCalendarDecode({mapValue:await res.json()});
+    if(row.voiceAction||(c.voiceRecordId&&row.voiceRecordId!==c.voiceRecordId)||(phone&&row.phoneNumber&&phone!==bookingPhone(row.phoneNumber)))return null;
+    return row;
+  }
+  const dashed=phone.slice(0,3)+'-'+phone.slice(3,-4)+'-'+phone.slice(-4);
+  const structuredQuery={from:[{collectionId:'consultations'}],where:{fieldFilter:{field:{fieldPath:'phoneNumber'},op:'IN',value:{arrayValue:{values:[phone,dashed].map(stringValue=>({stringValue}))}}}},
+    select:{fields:'phoneNumber note carType callEntryDate callKind recordedAt transcript inquiry preferredDate motifEvidenceV1 voiceAction'.split(' ').map(fieldPath=>({fieldPath}))},limit:31};
+  const res=await fetch(base+':runQuery',{method:'POST',headers,signal,cache:'no-store',body:JSON.stringify({structuredQuery})});
+  if(!res.ok)throw Error();
+  const rows=(await res.json()).filter(r=>r.document).map(r=>liveCalendarDecode({mapValue:r.document}));
+  return rows.length<31?bookingMatch(c,rows):null;
+}
+function bookingTime(value){
+  const d=new Date(value);
+  return isNaN(+d)?'':new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'short'}).format(d);
+}
+async function showBookingOrigin(c){
+  const user=auth.currentUser;if(!user)return;
+  document.getElementById('booking-origin')?.close();
+  const dlg=document.createElement('dialog');dlg.id='booking-origin';dlg.setAttribute('aria-label','등록 경로와 상담 내용');
+  dlg.style.cssText='margin:auto;width:min(92vw,490px);max-height:84dvh;box-sizing:border-box;border:0;border-radius:18px;padding:0;background:white;color:#192b43;box-shadow:0 14px 60px #101c3655;text-align:left;overflow:auto';
+  dlg.innerHTML='<header style="position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:13px 17px;background:#142643;color:white"><strong>등록 경로와 상담 내용</strong><button type="button" style="color:white;border:none;border-radius:8px;padding:9px 12px;background:#304665">닫기</button></header><section style="padding:16px 18px 24px;line-height:1.65;font-size:14px;word-break:keep-all;overflow-wrap:anywhere"></section>';
+  const body=dlg.querySelector('section'),abort=new AbortController();
+  dlg.querySelector('button').onclick=()=>dlg.close();
+  dlg.onclose=()=>{abort.abort();dlg.remove()};
+  function line(title,text,parent=body){
+    if(!text)return;
+    const el=document.createElement('div');el.style.cssText='margin-bottom:14px;white-space:pre-wrap';
+    const label=document.createElement('div');label.style.cssText='color:#546e90;font-weight:600;font-size:12px;margin-bottom:2px';label.textContent=title;
+    el.append(label,document.createTextNode(String(text)));parent.append(el);return el;
+  }
+  const channel=bookingChannel(c);
+  line('차량 · 일정',[c.carType,c.entryDate||c.date,c.voiceTime].filter(Boolean).join(' · '));
+  const origin=line('등록 경로',channel);
+  if(bookingWish(c))line('날짜 근거',(c.entryDateSource||'')+'\n통화에서 나온 희망일입니다. 이 기록만으로는 예약 확정을 확인할 수 없습니다.');
+  else line('날짜 근거',c.entryDateSource);
+  if(c.source&&c.source!==channel)line('기록된 유입 경로',c.source);
+  line('작업 내용',c.summary||c.work);
+  line('고객 카드 메모',c.note);
+  const waiting=line('연결 기록','확인 중…');
+  document.body.append(dlg);dlg.showModal();
+  const timer=setTimeout(()=>abort.abort(),10000);
+  try{
+    const r=await bookingRecord(c,user,abort.signal);
+    if(!dlg.open||auth.currentUser!==user)return;
+    waiting.remove();
+    if(!r){
+      if(c.smsBody||c.messageBody||c.transcript)line('저장된 원문',c.smsBody||c.messageBody||c.transcript);
+      else if(channel!=='네이버 예약')line('연결 기록','이 일정과 일치하는 별도 상담 원문을 확인하지 못했습니다.');
+      return;
+    }
+    const source=bookingChannel(r);
+    if(channel==='상담 기록 연결'&&source!=='경로 미기록')origin.lastChild.textContent=source;
+    line('상담 시각',r.recordedAt?bookingTime(r.recordedAt):r.recordedAtFormatted);
+    line('연결 근거',c.voiceRecordId?'녹음 번호 일치':c.linkedConsultId?'고객 카드에 연결된 상담':'전화번호와 상담 메모가 일치하는 기록 1건');
+    if(r.note!==c.note)line('상담 메모',r.note);
+    line('문의 내용',r.inquiry);
+    const text=r.transcript||r.smsBody||r.messageBody||c.smsBody||c.messageBody;
+    if(text){
+      const details=document.createElement('details'),summary=document.createElement('summary');
+      details.style.cssText='background:#f3f6fa;border-radius:10px;padding:12px;margin-top:12px';
+      summary.style.cssText='cursor:pointer;font-weight:600';
+      summary.textContent=([channel,source].includes('문자')?'문자 원문':channel==='웹 음성 녹음'?'녹음 인식 내용':[channel,source].includes('전화 상담')?'통화 녹취록':'상담 원문')+' 보기';
+      details.append(summary);line('',text,details);body.append(details);
+    }
+    try{
+      const e=JSON.parse(r.motifEvidenceV1||'{}');
+      if(Number.isSafeInteger(e.sms)&&e.sms>new Date(r.recordedAt).getTime())line('상담 후 문자 발송',bookingTime(e.sms)+(e.link?' · 예약 링크 발송 기록 있음':''));
+    }catch{}
+  }catch{if(dlg.open)waiting.lastChild.textContent='상담을 불러오지 못했습니다. 닫고 다시 시도해 주세요.'}
+  finally{clearTimeout(timer);}
 }
 
 function showCalendarDay(dateStr) {
@@ -2906,6 +3017,7 @@ function showCalendarDay(dateStr) {
           </div>
           ${c.sent === '발송' ? '<span style="font-size:11px;color:#2e7d32">📨발송됨</span>' : ''}
         </div>
+        ${bookingButton(c)}
         ${c.work ? `<div style="font-size:12px;color:#555;margin-top:4px">📋 ${esc(c.work)}</div>` : ''}
         <div style="font-size:12px;color:#999;margin-top:4px">${esc(c.phone)}</div>
         <div style="display:flex;gap:6px;margin-top:8px">
@@ -2925,6 +3037,7 @@ function showCalendarDay(dateStr) {
           </div>
           ${c.estPrice ? `<span style="color:#1a73e8;font-weight:700">${esc(c.estPrice)}만원</span>` : ''}
         </div>
+        ${bookingButton(c)}
         <div style="font-size:13px;color:#555;margin-top:6px">${esc(c.category||'')}${c.voiceTime?' · '+esc(c.voiceTime):''}</div>
         ${c.summary ? `<div style="font-size:12px;color:#999;margin-top:4px;line-height:1.5">${esc(c.summary)}</div>` : ''}
         ${c.deposit ? `<div style="font-size:12px;color:#e65100;margin-top:4px;font-weight:600">계약금 ${esc(c.deposit)}만원</div>` : ''}
@@ -2946,6 +3059,7 @@ function showCalendarDay(dateStr) {
       <button onclick="openCalendarFullForm('${dateStr}')" style="width:100%;padding:12px;background:#1a73e8;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">➕ 입고 예약 상담 입력</button>
     </div>
   </div>` + dayConsultsHtml;
+  el.querySelectorAll?.('[data-booking-origin]').forEach((button,i)=>{button.onclick=()=>showBookingOrigin(events[i]);});
 }
 
 let calendarCustomers = [];
@@ -4053,7 +4167,7 @@ async function submitCalendarForm(dateStr) {
   showToast('⏳ 등록 중...');
   try {
     const ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    const newCustomer = { timestamp: ts, name, phone, carType, category, summary, estPrice, status, note, deposit, ppf: ppfText, etc: combinedM, tintF, tintS1, tintS2, tintR, tintSun, entryDate, blackbox, battery, doneDate: '' };
+    const newCustomer = { sourceForm:'calendar', timestamp: ts, name, phone, carType, category, summary, estPrice, status, note, deposit, ppf: ppfText, etc: combinedM, tintF, tintS1, tintS2, tintR, tintSun, entryDate, blackbox, battery, doneDate: '' };
     await db.collection('customers').doc(ts).set(newCustomer);
     const r = await apiPost({ action: 'submitFromWebApp', name, phone, carType, category, summary, estPrice, status, note, deposit, ppfText, combinedM, tintF, tintS1, tintS2, tintR, tintSun, entryDate, blackbox, battery, sendAlimtalk: sendAlimtalk });
     if (sendAlimtalk) {
@@ -7585,6 +7699,7 @@ async function submitAIConfirmForm(docId) {
   try {
     const ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
     const newCustomer = {
+      linkedConsultId:docId, sourceForm:d.voiceRecordId?'voice':d.callKind?'call':(d.channel||'consultation'),
       timestamp: ts, name, phone, carType,
       category, summary, estPrice: est, status,
       note, deposit: '', ppf: '', etc: '',
