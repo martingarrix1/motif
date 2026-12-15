@@ -34,6 +34,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sa
 .b-res{background:#dbeafe;color:#1d4ed8}
 .b-con{background:#f3f4f6;color:#374151}
 .b-old{background:#fef3c7;color:#92400e}
+.b-oth{background:#ede9fe;color:#5b21b6}
 .entry{margin-top:8px;font-size:14px;font-weight:700;color:#1d4ed8}
 .entry.fz{color:#b45309}
 .sum{margin-top:6px;font-size:14px;line-height:1.55;color:#1f2937}
@@ -82,7 +83,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sa
     <button data-t="all">통화 기록<i id="n-all"></i></button>
   </div>
   <div id="list"></div>
-  <div class="note">일 관련 통화만 모았습니다. 예약은 통화에서 입고·방문 날짜가 잡힌 것, 상담은 문의·견적·AS 통화입니다. 통화가 끝나고 5분 안에 들어옵니다.</div>
+  <div class="note">예약은 통화에서 입고·방문 날짜가 잡힌 것, 상담은 손님 문의·견적·AS 통화입니다. 통화 기록에는 거래처·기타 통화까지 모두 요약으로 나옵니다. 통화가 끝나고 5분 안에 들어옵니다.</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
@@ -108,7 +109,7 @@ const SKIP = /개인|스팸|광고|무관/;
 let day = new Date(); day.setHours(0,0,0,0);
 let tab = 'res';
 let CALLS = [];
-let unsub = null;
+let unsub = null, stripUnsub = null;
 
 function pad(n){ return String(n).padStart(2,'0'); }
 function ymd(d){ return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()); }
@@ -117,7 +118,8 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'
 function phoneFmt(p){ const d = String(p||'').replace(/\D/g,''); if (d.length === 11) return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); if (d.length === 10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6); return p || ''; }
 function timeOf(id){ return id.slice(8,10) + ':' + id.slice(10,12); }
 function entryLabel(s){ const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; const d = new Date(+m[1], +m[2]-1, +m[3]); return (d.getMonth()+1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
-function kindOf(c){ return c.callKind === '예약' ? 'res' : 'con'; }
+function kindOf(c){ if (c.status === 'other') return 'oth'; return c.callKind === '예약' ? 'res' : 'con'; }
+function badgeOf(c){ const k = kindOf(c); if (k === 'oth') return '<span class="badge b-oth">' + esc(c.category || '기타') + '</span>'; return '<span class="badge ' + (k === 'res' ? 'b-res">예약' : 'b-con">상담') + '</span>'; }
 function summaryOf(c){ return c.shortSummary || c.note || c.inquiry || c.services || '요약 없음'; }
 function isWork(c){ return !SKIP.test(String(c.category||'')) && !!(c.shortSummary || c.note || c.inquiry || c.services || c.preferredDate); }
 
@@ -145,7 +147,7 @@ function card(c){
 function line(c){
   const nm = c.customerName || phoneFmt(c.phoneNumber) || '이름 없음';
   const k = kindOf(c);
-  return '<div class="li" data-id="' + c.id + '"><div class="t">' + timeOf(c.id) + '</div><div class="bd"><b>' + esc(nm) + '</b> <span class="badge ' + (k === 'res' ? 'b-res">예약' : 'b-con">상담') + '</span>'
+  return '<div class="li" data-id="' + c.id + '"><div class="t">' + timeOf(c.id) + '</div><div class="bd"><b>' + esc(nm) + '</b> ' + badgeOf(c)
     + (k === 'res' && c.callEntryDate ? '<span class="e">' + entryLabel(c.callEntryDate) + (c.callEntryFuzzy ? ' 확인 필요' : '') + '</span>' : '')
     + '<span class="s">' + esc(summaryOf(c)) + '</span>' + (c.note && c.note !== summaryOf(c) ? '<span class="s full">' + esc(c.note) + '</span>' : '') + '</div></div>';
 }
@@ -157,6 +159,7 @@ function render(){
   document.getElementById('n-res').textContent = res.length || '';
   document.getElementById('n-con').textContent = con.length || '';
   document.getElementById('n-all').textContent = work.length || '';
+  // 통화 기록에는 거래처·기타 통화까지 시간순으로
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   const el = document.getElementById('list');
   if (tab === 'all') {
@@ -184,12 +187,14 @@ async function strip(){
   const end = new Date(); end.setHours(0,0,0,0);
   const start = new Date(end); start.setDate(start.getDate() - 13);
   try {
-    const snap = await db.collection('consultations').where(FP, '>=', ymd(start)).get();
+    if (stripUnsub) stripUnsub();
+    stripUnsub = db.collection('consultations').where(FP, '>=', ymd(start)).onSnapshot(snap => {
     const cnt = {}; snap.forEach(d => { const x = d.data(); if (isWork(x)) { const k = d.id.slice(0,8); cnt[k] = (cnt[k]||0) + 1; } });
     let h = '';
     for (let i = 0; i < 14; i++) { const d = new Date(end); d.setDate(end.getDate() - i); const k = ymd(d);
       h += '<div class="c' + (k === ymd(day) ? ' on' : '') + '" data-k="' + k + '">' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + WD[d.getDay()] + '<b>' + (cnt[k] || 0) + '</b></div>'; }
     el.innerHTML = h;
+    }, () => {});
   } catch (e) { el.innerHTML = ''; }
 }
 
