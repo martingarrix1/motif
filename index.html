@@ -538,6 +538,7 @@ function doLogout() {
         <div style="font-size:12px;font-weight:700;color:#555;padding:4px">금</div>
         <div style="font-size:12px;font-weight:700;color:#1a73e8;padding:4px">토</div>
       </div>
+      <div id="voice-review-calendar"></div>
       <div id="calendar-grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px"></div>
     </div>
     <div id="calendar-events" style="margin-top:8px"></div>
@@ -2513,7 +2514,7 @@ function renderCalendar() {
   const calSeen = new Set();
   (allCustomers).forEach(c => {
     if (c.entryDate) {
-      const key = (c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
+      const key = c.entryDate+'_'+(c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||''));
       if (calSeen.has(key)) return;
       calSeen.add(key);
       if (!entryMap[c.entryDate]) entryMap[c.entryDate] = [];
@@ -2536,7 +2537,7 @@ function renderCalendar() {
     const a=liveCalendarCustomersReady?calendarCustomers.map(c=>({...c,_type:'customer'})):old.filter(c=>c._type==='customer');
     const b=liveCalendarReservationsReady?liveCalendarReservations.map(r=>({...r,_type:'reservation'})):old.filter(c=>c._type==='reservation');
     const seen=new Set();
-    entryMap[k]=[...a,...b].filter(c=>{const key=(c.phone||'')+'_'+(c.name||'')+'_'+(c.carType||'');if(seen.has(key))return false;seen.add(key);return true;});
+    entryMap[k]=[...a,...b].filter(c=>{const key=c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'')+'_'+(c.name||'')+'_'+(c.carType||'');if(seen.has(key))return false;seen.add(key);return true;});
   }
   // 상담일(timestamp 날짜) 기준 상담 건수 맵 — 입고와 별개로 표시
   const consultMap = {};
@@ -2544,12 +2545,20 @@ function renderCalendar() {
   (allCustomers).forEach(c => {
     const day = (c.timestamp || '').slice(0,10);
     if (!day) return;
-    const key = day + '_' + (c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
+    const key = c.voiceRecordId ? "voice:"+c.voiceRecordId : day + '_' + (c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||'');
     if (consultSeen.has(key)) return;
     consultSeen.add(key);
     consultMap[day] = (consultMap[day] || 0) + 1;
   });
 
+  const pendingVoice=document.getElementById('voice-review-calendar');
+  if(pendingVoice){
+    const month=y+'-'+String(m+1).padStart(2,'0')+'-';
+    const missing=allCustomers.filter(c=>c.voiceRecordId&&!c.entryDate&&!c.doneDate&&String(c.timestamp).startsWith(month)&&
+      !/취소|완료|폐기/.test(c.status||'')&&(c.voiceDateReview==='yes'||(!('voiceDateReview' in c)&&/녹취 원문:.*(?:예약해|예약 잡|예약 확정|등록해)/.test(c.note||''))));
+    pendingVoice.innerHTML=missing.length?'<div style="margin:10px 0;padding:10px;border-radius:10px;background:#fff6de;color:#704500;font-size:13px">음성 예약 · 입고일 확인 필요 '+missing.length+'건'+missing.map(c=>
+      '<button type="button" style="display:block;width:100%;padding:12px 0;background:none;border:0;text-align:left;color:inherit;font:inherit" data-ts="'+esc(c.timestamp)+'" onclick="openCalendarCustomerEdit(this.dataset.ts)">'+esc(String(c.timestamp).slice(5,16))+' 녹음 · '+esc(c.carType||'차종 미확인')+' · 날짜 확인 ›</button>').join('')+'</div>':'';
+  }
   const firstDay = new Date(y, m, 1).getDay();
   const lastDate = new Date(y, m+1, 0).getDate();
   let cells = '';
@@ -2591,7 +2600,7 @@ function showCalendarDay(dateStr) {
   const custSeen = new Set();
   const custEvents = src.filter(c => {
     if (c.entryDate !== dateStr) return false;
-    const key = (c.name||'') + '_' + (c.phone||'') + '_' + (c.carType||'');
+    const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.name||'') + '_' + (c.phone||'') + '_' + (c.carType||'');
     if (custSeen.has(key)) return false;
     custSeen.add(key);
     return true;
@@ -2609,7 +2618,7 @@ function showCalendarDay(dateStr) {
   const dcSeen = new Set();
   const dayConsults = (allCustomers).filter(c => {
     if ((c.timestamp || '').slice(0,10) !== dateStr) return false;
-    const key = (c.name||'') + '_' + (c.phone||'') + '_' + (c.carType||'');
+    const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.name||'') + '_' + (c.phone||'') + '_' + (c.carType||'');
     if (dcSeen.has(key)) return false;
     dcSeen.add(key);
     return true;
@@ -2677,7 +2686,7 @@ function showCalendarDay(dateStr) {
           </div>
           ${c.estPrice ? `<span style="color:#1a73e8;font-weight:700">${esc(c.estPrice)}만원</span>` : ''}
         </div>
-        <div style="font-size:13px;color:#555;margin-top:6px">${esc(c.category||'')}</div>
+        <div style="font-size:13px;color:#555;margin-top:6px">${esc(c.category||'')}${c.voiceTime?' · '+esc(c.voiceTime):''}</div>
         ${c.summary ? `<div style="font-size:12px;color:#999;margin-top:4px;line-height:1.5">${esc(c.summary)}</div>` : ''}
         ${c.deposit ? `<div style="font-size:12px;color:#e65100;margin-top:4px;font-weight:600">계약금 ${esc(c.deposit)}만원</div>` : ''}
         <div style="font-size:12px;color:#999;margin-top:4px">${esc(c.phone)}</div>
