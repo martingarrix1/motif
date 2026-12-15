@@ -125,6 +125,7 @@ auth.onAuthStateChanged(function(user) {
     // 인증이 확인된 뒤에 마지막 페이지 복원 (Firestore 데이터 접근 가능 시점)
     // 한 번만 실행, 함수 정의 이후 호출되도록 약간 지연
     // 인증 완료 → 실시간 구독 시작 후 페이지 복원
+    if (typeof startTodoLive === 'function' && typeof _rt !== 'undefined' && typeof ReplyToday!=='undefined') startTodoLive(user.uid);
     if (typeof startFirestoreSubscriptions === 'function') startFirestoreSubscriptions();
     setTimeout(function() {
       try { if (typeof subscribeAIConsults === 'function') subscribeAIConsults(); } catch(e) { console.error('[AI상담 구독]', e); }
@@ -136,6 +137,7 @@ auth.onAuthStateChanged(function(user) {
       }, 0);
     }
   } else {
+    if(typeof _rt!=='undefined' && typeof stopTodoLive==='function'){stopTodoLive();stopCrmSubscriptions();}
     loginScreen.style.display = 'flex';
     appBody.style.display = 'none'; if(typeof _rt!=='undefined' && _rt){_rt.built=null;_rt.input=null;_rt.consults={};_rt.followups={};document.getElementById('reply-today-section')?.replaceChildren();}
   }
@@ -1161,15 +1163,20 @@ function isDeleted(c) {
 
 // 실시간 구독은 로그인 인증 완료 후 시작 (폰에서 인증 전 등록 시 캘린더가 빈 채로 남던 문제 방지)
 let _subscriptionsStarted = false;
+let crmSubs=[];
+function stopCrmSubscriptions(){
+  crmSubs.splice(0).forEach(fn=>fn());_subscriptionsStarted=false;
+  allCustomers=[];allReservations=[];
+}
 function startFirestoreSubscriptions() {
   if (_subscriptionsStarted) return;
   _subscriptionsStarted = true;
 
-  db.collection('customers').onSnapshot(snap => {
+  crmSubs.push(db.collection('customers').onSnapshot({includeMetadataChanges:true},snap => {
     allCustomers = [];
     snap.forEach(doc => { const d = doc.data(); if (!isDeleted(d)) allCustomers.push(d); });
     allCustomers.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
-    rtSyncBookings();
+    rtSyncBookings('customers',snap.metadata?.fromCache);
     if (document.getElementById('page-customers').classList.contains('active')) {
       displayCount = displayCount || 30;
       renderCustomersRespectingSearch();   // 검색 중이면 검색 결과 유지
@@ -1181,11 +1188,11 @@ function startFirestoreSubscriptions() {
   }, err => {
     console.error('customers 구독 에러:', err);
     // 인증 지연 등으로 실패하면 잠시 후 재구독
-    _subscriptionsStarted = false;
-    setTimeout(startFirestoreSubscriptions, 1500);
-  });
+    stopCrmSubscriptions();
+    setTimeout(()=>{if(auth.currentUser)startFirestoreSubscriptions();}, 1500);
+  }));
 
-  db.collection('aftercare').onSnapshot(snap => {
+  crmSubs.push(db.collection('aftercare').onSnapshot(snap => {
     let fbData = [];
     snap.forEach(doc => { const d = doc.data(); if (!isDeleted(d)) fbData.push(d); });
     if (fbData.length > 0) {
@@ -1198,14 +1205,14 @@ function startFirestoreSubscriptions() {
       allAftercare = Object.values(seenA);
       if (document.getElementById('page-aftercare').classList.contains('active')) renderAftercare(allAftercare);
     }
-  }, err => console.error('aftercare 구독 에러:', err));
+  }, err => console.error('aftercare 구독 에러:', err)));
 
-  db.collection('reservations').onSnapshot(snap => {
+  crmSubs.push(db.collection('reservations').onSnapshot({includeMetadataChanges:true},snap => {
     allReservations = [];
     snap.forEach(doc => allReservations.push(doc.data()));
-    rtSyncBookings();
+    rtSyncBookings('reservations',snap.metadata?.fromCache);
     if (document.getElementById('page-calendar').classList.contains('active')) renderCalendar();
-  }, err => console.error('reservations 구독 에러:', err));
+  }, err => console.error('reservations 구독 에러:', err)));
 }
 
 const CACHE_TTL = 10 * 60 * 1000;
@@ -3172,6 +3179,7 @@ async function initTodo() {
   const dateInput = document.getElementById('todo-date');
   if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0,10);
   loadReplyToday();
+  if (!_todoLoaded && todoLive?.tasks) return;
   if (!_todoLoaded) {
     document.getElementById('todo-list').innerHTML = '<div class="loading">⚡ 불러오는 중...</div>';
     await loadTodosFromFirebase();
@@ -3190,7 +3198,71 @@ function rtLocalKey(){return RT_LOCAL_KEY+'_'+(auth.currentUser?.uid||'none')}
 function _rtLocalState() { try { return JSON.parse(localStorage.getItem(rtLocalKey()) || '{}'); } catch (e) { return {}; } }
 function _rtSaveLocalState(o) { try { localStorage.setItem(rtLocalKey(), JSON.stringify(o)); return true; } catch (e) {return false;} }
 
-function rtSyncBookings() {
+var todoLive=null;
+function stopTodoLive(){
+  const live=todoLive;
+  todoLive=null;
+  if(live){live.off.forEach(fn=>fn());clearTimeout(live.timer);clearInterval(live.tick);}
+  _todos=[];_todoLoaded=false;
+  document.getElementById('todo-list')?.replaceChildren();
+  _rt.loading=false;_rt.view='todo';_rt.built=null;_rt.input=null;_rt.consults={};_rt.followups={};_rt.banner='';
+  document.getElementById('reply-today-section')?.replaceChildren();
+}
+function startTodoLive(uid,force=false){
+  if(!uid||(!force&&todoLive?.uid===uid))return;
+  const old=todoLive;
+  if(old){
+    old.off.forEach(fn=>fn());clearTimeout(old.timer);clearInterval(old.tick);
+    if(old.uid!==uid){todoLive=null;stopTodoLive();}
+  }
+  const live=todoLive={uid,off:[],tasks:true,customers:old?.uid===uid?old.customers:false,reservations:old?.uid===uid?old.reservations:false};
+  const current=()=>todoLive===live&&auth.currentUser?.uid===uid;
+  const box=document.getElementById('reply-today-section');
+  if(box&&!_rt.built)box.innerHTML='<div class="card"><div class="loading">오늘 답드릴 분 확인 중…</div></div>';
+  live.paint=function(){
+    if(!current()||!live.calls||!live.follow||!live.customers||!live.reservations)return;
+    const stale=live.callsCached||live.followCached||live.customers==='cache'||live.reservations==='cache';
+    if(stale&&!live.calls.length)return;
+    if(!stale)clearTimeout(live.timer);
+    const fups=_rtLocalState();
+    live.follow.forEach(doc=>{
+      const d=doc.data();
+      if(!fups[doc.id]||fups[doc.id].updatedAt<=d.updatedAt)fups[doc.id]=d;
+    });
+    _rt.followups=fups;
+    _rt.consults=Object.fromEntries(live.calls.map(c=>[c.id,c]));
+    _rt.input={consultations:live.calls,customers:allCustomers.filter(c=>!isDeleted(c))};
+    _rt.banner=live.failed?'연결 확인 필요 · 새로고침해 주세요':stale?'이전 기록 표시 중 · 최신 내역 확인 후 연락해 주세요':'';
+    _rtApply();renderReplyToday();
+  };
+  const retry=()=>{
+    if(!current())return;
+    live.failed=true;
+    if(_rt.built){_rt.banner='연결 확인 필요 · 새로고침해 주세요';renderReplyToday();}
+    else if(box)box.innerHTML='<div class="card">기록을 기다리고 있어요. <button onclick="loadReplyToday(true)">다시 불러오기</button></div>';
+  };
+  live.timer=setTimeout(retry,10000);
+  live.off.push(db.collection('consultations').where('recordedAt','>=',new Date(Date.now()-ReplyToday.CFG.lookbackDays*86400000)).onSnapshot({includeMetadataChanges:true},snap=>{
+    if(!current())return;
+    live.callsCached=snap.metadata?.fromCache;
+    live.calls=[];snap.forEach(d=>live.calls.push({...d.data(),id:d.id}));
+    live.failed=false;live.paint();
+  },retry));
+  live.off.push(db.collection('replyFollowups').onSnapshot({includeMetadataChanges:true},snap=>{
+    if(!current()||snap.metadata?.hasPendingWrites)return;
+    live.followCached=snap.metadata?.fromCache;live.follow=snap;live.paint();
+  },err=>{if(!current())return;if(err.code==='permission-denied'){live.followCached=false;live.follow=[];live.paint();}else retry();}));
+  live.off.push(db.collection('todos').orderBy('date').onSnapshot(snap=>{
+    if(!current())return;
+    _todos=[];snap.forEach(d=>_todos.push({fbId:d.id,...d.data()}));
+    _todoLoaded=true;renderTodos();
+  },()=>{if(!current())return;live.tasks=false;if(!_todoLoaded)loadTodosFromFirebase().then(()=>{if(current())renderTodos();});}));
+  live.tick=setInterval(()=>{
+    if(current()&&_rt.built&&new Date(_rt.built.builtAt).toDateString()!==new Date().toDateString())startTodoLive(uid,true);
+  },60000);
+}
+function rtSyncBookings(source,cached) {
+  if(todoLive){if(source)todoLive[source]=cached?'cache':true;todoLive.paint();return;}
   if (typeof _rt === 'undefined' || !_rt || !_rt.input || _rt.loading) return;
   _rt.input.customers = allCustomers.filter(c => !isDeleted(c));
   if (document.getElementById('page-todo')?.classList.contains('active')) {
@@ -3209,6 +3281,10 @@ function rtBookingRows(customers) {
 }
 
 async function loadReplyToday(force) {
+  if(todoLive){
+    if(force||todoLive.failed)startTodoLive(todoLive.uid,true);
+    return;
+  }
   const box = document.getElementById('reply-today-section');
   if (!box || typeof ReplyToday === 'undefined' || _rt.loading) return;
   _rt.loading = true;
@@ -3272,10 +3348,12 @@ function _rtApply() {
 function renderReplyToday() {
   const box = document.getElementById('reply-today-section');
   if (!box || !_rt.built) return;
+  const expanded=Array.from(box.querySelectorAll?.('details[open]')||[],d=>d.querySelector('summary')?.textContent.replace(/\d+/g,''));
   box.innerHTML = ReplyToday.renderSection(_rt.built, _rt.view, esc, { banner: _rt.banner });
   const week=new Date();week.setDate(week.getDate()-(week.getDay()+6)%7);
   const w=ReplyToday.weeklyStats(_rt.built,_rt.followups,week.getTime(),_rt.input?.customers||[]);
   const info=document.createElement('details');info.style.cssText='padding:12px;background:white;margin:8px 0 16px;border-radius:12px;font-size:14px';info.innerHTML='<summary>이번 주 회신 완료 '+w.done+' / '+w.promised+'건</summary><p>이번 주 통화에서 분류한 회신·자료 안내 기준입니다. 기한 내 완료 '+w.onTime+'건 · 이번 주 접수 중 예약·완료 기록 '+w.booked+'건</p>';box.appendChild(info);
+  for(const d of box.querySelectorAll?.('details')||[])if(expanded.includes(d.querySelector('summary')?.textContent.replace(/\d+/g,'')))d.open=true;
 }
 
 function rtSetView(v) { _rt.view = v; renderReplyToday(); }
@@ -3356,7 +3434,7 @@ function _rtAfterConsultSave(docId, updates) {
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'visible') {
     const p = document.getElementById('page-todo');
-    if (p && p.classList.contains('active')) loadReplyToday(true);
+    if (p && p.classList.contains('active')) loadReplyToday(!todoLive || todoLive.failed);
   }
 });
 
