@@ -389,11 +389,15 @@
       "at": "2026-12-15T01:05:57Z",
       "bing": true,
       "google": "requested"
+    },
+    "224518746034": {
+      "title": "전주 신차검수. 모티프가 직접 만든 디지털 리포트로 신차를 기록하는 이유",
+      "tistory": "https://motif-jeonju.tistory.com/241",
+      "wordpress": "https://motif-jeonju.com/jeonju-newcar-inspection-digital-report/",
+      "at": "2026-12-16",
+      "bing": true,
+      "google": "requested"
     }
   },
-  "skipped": {},
-  "loginAlert": {
-    "at": "2026-12-16T06:55:44Z",
-    "sites": "티스토리"
-  }
+  "skipped": {}
 }
