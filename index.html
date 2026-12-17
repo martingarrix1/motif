@@ -2719,6 +2719,7 @@ function activeCalendarBooking(c,date){
 }
 function calendarConsultDays(c) {
   const days = new Set();
+  if (['숨고', '승고'].includes(String(c.source || '').trim())) return days;
   if (c.timestamp) days.add(c.timestamp.slice(0,10));
   if (c.status === '상담' && !c.entryDate && !c.doneDate && c.calendarConsultDate)
     days.add(c.calendarConsultDate);
