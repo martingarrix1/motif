@@ -354,7 +354,65 @@ function doLogout() {
 
 <div class="content">
 
-  <div id="page-consult" class="page active">
+  <div id="page-consult" class="page active"><style>
+#mb-summary{box-sizing:border-box;width:100%;max-width:640px;min-width:0;margin:0 auto 12px;background:#fff;color:#14284b;border:1px solid #d9e0ec;border-top:3px solid #14284b;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.35;-webkit-text-size-adjust:100%}
+#mb-summary *{box-sizing:border-box}
+#mb-summary>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+#mb-summary>summary::-webkit-details-marker{display:none}
+#mb-summary>summary::marker{content:""}
+#mb-summary .mb-title{font-size:16px;font-weight:800;letter-spacing:-.01em;color:#14284b}
+#mb-summary .mb-head{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
+#mb-summary #mb-date{font-size:12px;font-weight:600;color:#5b6b88}
+#mb-summary .mb-fold{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#14284b;background:#eef2f9;border-radius:999px;padding:4px 10px}
+#mb-summary .mb-fold::before{content:"접기"}
+#mb-summary .mb-fold::after{content:"";width:6px;height:6px;border-right:2px solid #14284b;border-top:2px solid #14284b;transform:rotate(-45deg) translate(1px,1px)}
+#mb-summary:not([open]) .mb-fold::before{content:"펼치기"}
+#mb-summary:not([open]) .mb-fold::after{transform:rotate(135deg) translate(1px,1px)}
+#mb-summary>summary:focus-visible{outline:2px solid #14284b;outline-offset:-2px;border-radius:10px}
+#mb-summary .mb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 10px}
+#mb-summary .mb-btn{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:60px;margin:0;padding:8px 12px;text-align:left;font:inherit;color:#14284b;background:#f5f8fd;border:1px solid #d9e0ec;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#mb-summary .mb-btn:last-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+#mb-summary .mb-btn:hover{background:#eaf0fa;border-color:#b9c6de}
+#mb-summary .mb-btn:active{background:#14284b;border-color:#14284b}
+#mb-summary .mb-btn:active .mb-label,#mb-summary .mb-btn:active .mb-val{color:#fff}
+#mb-summary .mb-btn:focus-visible{outline:2px solid #14284b;outline-offset:2px}
+#mb-summary .mb-label{font-size:12px;font-weight:600;color:#5b6b88}
+#mb-summary .mb-val{font-size:20px;font-weight:800;color:#14284b;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mb-summary .mb-foot{padding:0 12px 10px}
+#mb-summary #mb-status{display:block;font-size:11px;color:#7a88a3;min-height:14px}
+@media (max-width:359px){
+#mb-summary .mb-title{font-size:15px}
+#mb-summary .mb-val{font-size:18px}
+#mb-summary .mb-btn{padding:8px 10px}
+}
+@media (prefers-reduced-motion:no-preference){
+#mb-summary .mb-btn{transition:background .15s,border-color .15s}
+}
+#mb-summary .mb-btn:last-child{min-height:46px}
+#mb-summary .mb-btn[aria-expanded=true]{background:#dfedff;border-color:#80aee6}
+#mb-summary .mb-btn:disabled{opacity:.67;cursor:wait}
+#mb-summary .mb-val{white-space:normal;overflow-wrap:anywhere}
+#mb-summary #mb-sales{font-size:clamp(15px,4.7vw,20px)}
+#mb-summary #mb-status{color:#526784;font-size:12px}
+#mb-list{max-height:48dvh;overflow:auto;overscroll-behavior:contain}
+#mb-list>*{display:block;width:100%;font-family:inherit;font-size:14px;line-height:1.5;font-weight:600;color:#14284b;text-align:left;border:0;border-top:1px solid #e1e8f0;background:transparent;padding:12px 14px;word-break:keep-all;overflow-wrap:anywhere}
+#mb-list button{cursor:pointer}
+#mb-list small{display:block;color:#526784;font-size:12px;font-weight:400;margin-top:4px}
+#page-consult{padding-top:8px}
+#reply-today-section{padding-top:8px}
+</style>
+<details id="mb-summary" open>
+<summary><span class="mb-head"><span class="mb-title">오늘의 브리핑</span><span id="mb-date"></span></span><span class="mb-fold" aria-hidden="true"></span></summary>
+<div class="mb-grid">
+<button type="button" data-mb="todo" class="mb-btn"><span class="mb-label">오늘 답드릴 분</span><span id="mb-todo" class="mb-val">—</span></button>
+<button type="button" data-mb="today" class="mb-btn"><span class="mb-label">오늘 입고</span><span id="mb-today" class="mb-val">—</span></button>
+<button type="button" data-mb="review" class="mb-btn"><span class="mb-label">예약 확인</span><span id="mb-review" class="mb-val">—</span></button>
+<button type="button" data-mb="sales" class="mb-btn"><span class="mb-label">이달 완료 견적 합계</span><span id="mb-sales" class="mb-val">—</span></button>
+<button type="button" data-mb="topics" class="mb-btn"><span class="mb-label">이번 주 글감</span><span id="mb-topics" class="mb-val">—</span></button>
+</div>
+<div class="mb-foot"><span id="mb-status" role="status" aria-live="polite"></span></div>
+<div id="mb-list" hidden></div></details>
+
     
 
     <div class="card">
@@ -1169,6 +1227,7 @@ let _subscriptionsStarted = false;
 let crmSubs=[];
 
 function stopCrmSubscriptions(){
+  window.mbRefresh?.("reset");
   document.getElementById('booking-origin')?.close();
   autoSignals=[];autoError="";crmSubs.splice(0).forEach(fn=>fn());_subscriptionsStarted=false;
   allCustomers=[];allReservations=[];
@@ -1184,7 +1243,7 @@ function startFirestoreSubscriptions() {
     allCustomers = [];
     snap.forEach(doc => { const d = doc.data(); if (!isDeleted(d)) allCustomers.push(d); });
     allCustomers.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
-    rtSyncBookings('customers',snap.metadata?.fromCache);
+    rtSyncBookings('customers',snap.metadata?.fromCache);window.mbRefresh?.('customers',snap.metadata?.fromCache);
     if (document.getElementById('page-customers').classList.contains('active')) {
       displayCount = displayCount || 30;
       renderCustomersRespectingSearch();   // 검색 중이면 검색 결과 유지
@@ -1218,9 +1277,9 @@ function startFirestoreSubscriptions() {
   crmSubs.push(db.collection('reservations').onSnapshot({includeMetadataChanges:true},snap => {
     allReservations = [];
     snap.forEach(doc => allReservations.push(doc.data()));
-    rtSyncBookings('reservations',snap.metadata?.fromCache);
+    rtSyncBookings('reservations',snap.metadata?.fromCache);window.mbRefresh?.('reservations',snap.metadata?.fromCache);
     if (document.getElementById('page-calendar').classList.contains('active')) renderCalendar();
-  }, err => console.error('reservations 구독 에러:', err)));
+  }, err => {console.error('reservations 구독 에러:',err);window.mbRefresh?.('reservations','error')}));
 }
 
 const CACHE_TTL = 10 * 60 * 1000;
@@ -1267,6 +1326,7 @@ function toggleMoreMenu() {
 }
 
 function showPage(page, btn) {
+  if(page==='consult'){window.mbRefresh?.();window.scrollTo(0,0);}
   if(page!=='calendar'){stopCalendarMonth();if(liveCalendarDate)stopLiveCalendar();}
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
@@ -1308,7 +1368,7 @@ function showPage(page, btn) {
 // 인증 전 실행하면 Firestore 데이터가 비어 캘린더 등이 빈 채로 뜨는 문제가 있었습니다.
 function _restoreLastPage() {
   try {
-    const last = location.hash==='#todo' ? 'todo' : localStorage.getItem('motif_last_page'); if(location.hash==='#todo')history.replaceState(null,'',location.pathname+location.search);
+    const last = location.hash==='#todo' ? 'todo' : 'consult'; if(location.hash==='#todo')history.replaceState(null,'',location.pathname+location.search);
     if (last && last !== 'consult') {
       const navBtn = document.getElementById('nav-' + last);
       showPage(last, navBtn);
@@ -2710,7 +2770,7 @@ function linkedCallCancellation(c,date){
 }
 let autoSignals=[],autoError='';
 function subscribeSignals(){
- crmSubs.push(db.collection('calendarSignals').onSnapshot(snap=>{
+ crmSubs.push(db.collection('calendarSignals').onSnapshot({includeMetadataChanges:true},snap=>{
   autoSignals=[];autoError='';
   snap.forEach(doc=>{
    const x=doc.data();
@@ -2719,8 +2779,8 @@ function subscribeSignals(){
     else if(Date.now()-Date.parse(x.checked)>7200000)autoError='맥 동기화 시각 확인 필요';
    }else if(/^[a-f0-9]{64}$/.test(doc.id))autoSignals.push({...x,id:doc.id});
   });
-  if(liveCalendarActive())renderCalendar();
- },()=>{autoError='문자·통화 일정 연결 지연';if(liveCalendarActive())renderCalendar();}));
+  window.mbRefresh?.('signals',snap.metadata?.fromCache);if(liveCalendarActive())renderCalendar();
+ },()=>{autoError='문자·통화 일정 연결 지연';window.mbRefresh?.('signals','error');if(liveCalendarActive())renderCalendar();}));
 }
 function originalAuto(c){
  return c.sourceForm==='call'&&c.linkedConsultId&&!c.doneDate&&['','기록'].includes(c.status||'')&&/^(자동\(통화 희망|자동·확인 필요)/.test(c.entryDateSource||'');
@@ -2754,7 +2814,11 @@ async function setSignal(id,kind){
  });}catch{alert('처리하지 못했습니다. 최신 일정을 확인해 주세요.');}
 }
 
+function mbUncertain(c){
+  return !c.doneDate&&(originalAuto(c)||/^(상담|방문상담|확인 필요)$/.test(c.status||''));
+}
 function activeCalendarBooking(c,date){
+  if(c.deleted||c.isDeleted||c.deletedAt||/^(삭제|폐기|환불)$/.test(c.status||''))return false;
   if(replacedAuto(c))return false;
   if(linkedCallCancellation(c,date))return false;
   if(!date)return false;
@@ -2765,10 +2829,12 @@ function activeCalendarBooking(c,date){
   const slot=String(c.summary||'').match(/네이버 예약 (\d{4}-\d\d-\d\d) (\d\d:\d\d)/);
   return !!slot&&(slot[1]!==marker[1]||slot[2]!==marker[2]);
 }
+function mbConfirmed(c,date){return activeCalendarBooking(c,date)&&!mbUncertain(c);}
 function calendarConsultDays(c) {
   const days = new Set();
   if (['숨고', '승고'].includes(String(c.source || '').trim())) return days;
   if (c.timestamp) days.add(c.timestamp.slice(0,10));
+  if(c.entryDate&&mbUncertain(c)&&activeCalendarBooking(c,c.entryDate))days.add(c.entryDate);
   if (c.status === '상담' && !c.entryDate && !c.doneDate && c.calendarConsultDate)
     days.add(c.calendarConsultDate);
   return days;
@@ -2788,7 +2854,7 @@ function renderCalendar() {
   const entryMap = {};
   const calSeen = new Set();
   monthRows('customers',allCustomers).forEach(c => {
-    if (activeCalendarBooking(c,c.entryDate)) {
+    if (mbConfirmed(c,c.entryDate)) {
       const key = c.entryDate+'_'+(c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'') + '_' + (c.name||'') + '_' + (c.carType||''));
       if (calSeen.has(key)) return;
       calSeen.add(key);
@@ -2797,7 +2863,7 @@ function renderCalendar() {
     }
   });
   monthRows('reservations',allReservations).forEach(r => {
-    if (activeCalendarBooking(r,r.date)) {
+    if (mbConfirmed(r,r.date)) {
       const existing = entryMap[r.date] || [];
       const isDup = existing.some(c => !c.voiceRecordId && c.name === r.name && c.phone === r.phone && c.carType === r.carType);
       if (!isDup) {
@@ -2812,7 +2878,7 @@ function renderCalendar() {
     const a=liveCalendarCustomersReady?calendarCustomers.map(c=>({...c,_type:'customer'})):old.filter(c=>c._type==='customer');
     const b=liveCalendarReservationsReady?liveCalendarReservations.map(r=>({...r,_type:'reservation'})):old.filter(c=>c._type==='reservation');
     const seen=new Set();
-    entryMap[k]=[...a,...b].filter(c=>activeCalendarBooking(c,k)).filter(c=>{const key=c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'')+'_'+(c.name||'')+'_'+(c.carType||'');if(seen.has(key))return false;seen.add(key);return true;});
+    entryMap[k]=[...a,...b].filter(c=>mbConfirmed(c,k)).filter(c=>{const key=c.voiceRecordId?'voice:'+c.voiceRecordId:(c.phone||'')+'_'+(c.name||'')+'_'+(c.carType||'');if(seen.has(key))return false;seen.add(key);return true;});
   }
   const consultMap = new Map();
   for (const c of allCustomers) {
@@ -2986,6 +3052,25 @@ async function showBookingOrigin(c){
   finally{clearTimeout(timer);}
 }
 
+function mbDayRows(dateStr,src,reservations){
+  const custSeen = new Set();
+  const custEvents = src.filter(c => {
+    if (c.entryDate !== dateStr || !mbConfirmed(c,dateStr)) return false;
+    const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.name||'') + '_' + (c.phone||'') + '_' + (c.carType||'');
+    if (custSeen.has(key)) return false;
+    custSeen.add(key);
+    return true;
+  }).map(c => ({...c, _type:'customer'}));
+  const resEvents = reservations.filter(r => {
+    if (r.date !== dateStr || !mbConfirmed(r,dateStr)) return false;
+    const key = (r.name||'') + '_' + (r.phone||'') + '_' + (r.carType||'');
+    if (custSeen.has(key)) return false;
+    custSeen.add(key);
+    return true;
+  }).map(r => ({...r, _type:'reservation'}));
+  const events = [...custEvents, ...resEvents];
+  return events;
+}
 function showCalendarDay(dateStr) {
   if(liveCalendarDate!==dateStr)watchLiveCalendar(dateStr);
   document.querySelectorAll('#calendar-grid > div').forEach(el => {
@@ -3000,22 +3085,7 @@ function showCalendarDay(dateStr) {
     }
   });
   const src = liveCalendarDate===dateStr&&liveCalendarCustomersReady ? calendarCustomers : monthRows('customers',allCustomers);
-  const custSeen = new Set();
-  const custEvents = src.filter(c => {
-    if (c.entryDate !== dateStr || !activeCalendarBooking(c,dateStr)) return false;
-    const key = c.voiceRecordId?'voice:'+c.voiceRecordId:(c.name||'') + '_' + (c.phone||'') + '_' + (c.carType||'');
-    if (custSeen.has(key)) return false;
-    custSeen.add(key);
-    return true;
-  }).map(c => ({...c, _type:'customer'}));
-  const resEvents = (liveCalendarDate===dateStr&&liveCalendarReservationsReady?liveCalendarReservations:monthRows('reservations',allReservations)).filter(r => {
-    if (r.date !== dateStr || !activeCalendarBooking(r,dateStr)) return false;
-    const key = (r.name||'') + '_' + (r.phone||'') + '_' + (r.carType||'');
-    if (custSeen.has(key)) return false;
-    custSeen.add(key);
-    return true;
-  }).map(r => ({...r, _type:'reservation'}));
-  const events = [...custEvents, ...resEvents];
+  const events=mbDayRows(dateStr,src,(liveCalendarDate===dateStr&&liveCalendarReservationsReady?liveCalendarReservations:monthRows('reservations',allReservations)));
   const signals=signalsFor(dateStr,events),extra=signals.filter(x=>x.kind==="book").length;
 
   const dcSeen = new Set();
@@ -3839,6 +3909,7 @@ function _rtApply() {
 }
 
 function renderReplyToday() {
+  window.mbRefresh?.();
   const box = document.getElementById('reply-today-section');
   if (!box || !_rt.built) return;
   const expanded=Array.from(box.querySelectorAll?.('details[open]')||[],d=>d.querySelector('summary')?.textContent.replace(/\d+/g,''));
@@ -7798,6 +7869,107 @@ async function submitAIConfirmForm(docId) {
 }
 </script>
 
+<script>
+(() => {
+ const by=id=>document.getElementById('mb-'+id);
+ const panel=by('summary'),list=by('list');
+ const synced={};let active='',stamp='';
+ const kst=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
+ const money=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:4})+'만 원';
+ const price=c=>{
+  const s=String(c.estPrice??'').trim();
+  return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,4})?$/.test(s)?Number(s.replaceAll(',','')):null;
+ };
+ const topics=[
+ [/재시공|변색|기포|필름\s*제거/,'썬팅 재시공 견적에 기존 필름 제거 비용도 포함될까요?'],
+ [/출고|신차|패키지/,'신차패키지 중 출고할 때 하는 게 유리한 작업은 뭘까요?'],
+ [/생활보호|피피에프|ppf/i,'생활보호 PPF, 예전 차의 어느 부분을 보면 범위를 정하기 쉬울까요?'],
+ [/야간|시인성|농도|어두/,'퇴근길 골목에서 불편하다면 1열만 바꿔도 될까요?'],
+ [/열차단|열기|뜨거/,'지금의 개방감은 좋은데 여름에만 유독 뜨겁다면?'],
+ [/블랙박스|블박/,'앞유리 썬팅과 블랙박스, 시공 순서가 중요한 이유는 뭘까요?']
+ ];
+ const live=c=>!c.deleted&&!c.isDeleted&&!c.deletedAt&&!/삭제|폐기|환불|취소/.test(c.status||'');
+ const suggest=cs=>{
+  const texts=cs.filter(c=>live(c)&&c.status!=='discarded'&&!c.voiceAction&&!/숨고|승고/.test(c.inflowChannel||'')).map(c=>[c.inquiry,c.summary,c.note].join(' '));
+  return topics.map(([r,title])=>({title,n:texts.filter(t=>r.test(t)).length})).sort((a,b)=>b.n-a.n).slice(0,3);
+ };
+ function model(day){
+  const month=day.slice(0,7);
+  const sales=allCustomers.filter(c=>live(c)&&!isDeleted(c)&&/^\d{4}-\d\d-\d\d$/.test(c.doneDate)&&c.doneDate.startsWith(month)&&c.doneDate<=day).sort((a,b)=>b.doneDate.localeCompare(a.doneDate));
+  const events=mbDayRows(day,allCustomers.filter(c=>!isDeleted(c)),allReservations);
+  const today=events.length+signalsFor(day,events).filter(x=>x.kind==='book').length;
+  const review=autoSignals.filter(x=>x.kind==='review'&&x.date>=day&&/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({title:x.date.slice(5)+' · '+(x.car||'차종 미정'),note:x.reason||'문자·통화 일정 확인',day:x.date}));
+  for(const c of allCustomers)if(live(c)&&!isDeleted(c)&&!c.doneDate&&!/완료/.test(c.status||'')&&
+   ((c.voiceRecordId&&!c.entryDate&&String(c.timestamp).startsWith(month)&&(c.voiceDateReview==='yes'||(!('voiceDateReview' in c)&&/녹취 원문:.*(?:예약해|예약 잡|예약 확정|등록해)/.test(c.note||''))))||
+   (c.entryDate>=day&&activeCalendarBooking(c,c.entryDate)&&mbUncertain(c))))
+   review.push({title:(c.entryDate||'날짜 미정')+' · '+(c.carType||'차종 미정'),note:'입고 확정 여부 확인',customer:c});
+  const items=_rt.built?.items||[];
+  return {today,review,sales,topics:suggest(_rt.input?.consultations||[]),todo:items.filter(i=>i.view==='todo').length};
+ }
+ function calendar(day){
+  calendarYear=+day.slice(0,4);calendarMonth=+day.slice(5,7)-1;
+  showPage('calendar',document.getElementById('nav-calendar'));showCalendarDay(day);
+  const el=document.getElementById('calendar-events');el.style.scrollMarginTop='106px';el.scrollIntoView();
+ }
+ function detail(data){
+  const frag=document.createDocumentFragment();
+  function row(title,note,action){
+   const el=document.createElement(action?'button':'div');
+   if(action){el.type='button';el.onclick=action}
+   const small=document.createElement('small');small.textContent=note;
+   el.textContent=title+(action?' ›':'');el.append(small);frag.append(el);
+  }
+  if(active==='sales'){
+   const missing=data.sales.filter(c=>price(c)===null).length;
+   row('완료일 기준 '+data.sales.length+'건 · 금액 미확인 '+missing+'건','기재된 견적만 합산합니다. 실제 입금액은 별도 확인해 주세요.');
+   for(const c of data.sales)row(c.doneDate.slice(5)+' · '+(c.carType||'차종 미정')+' · '+(price(c)===null?'금액 미확인':money(price(c))),c.summary||c.category||'작업 내역',()=>showBookingOrigin(c));
+  }else if(active==='review'){
+   row('예약 확인 '+data.review.length+'건','오늘 이후 문자·통화의 불확실한 일정과 이달 날짜 미정 음성 예약입니다.');
+   for(const x of data.review)row(x.title,x.note,x.day?()=>calendar(x.day):()=>showBookingOrigin(x.customer));
+  }else if(active==='topics'){
+   row('주제별 상담 언급 수 · 최근 21일','한 상담이 여러 주제에 해당할 수 있습니다.');
+   for(const x of data.topics)row(x.title,x.n?'관련 상담 '+x.n+'건':'기본 추천');
+  }
+  list.replaceChildren(frag);list.hidden=!active;
+ }
+ function paint(){
+  const day=kst();stamp=day;
+  by('date').textContent=day.slice(5).replace('-','.')+' ('+'일월화수목금토'[new Date(day).getUTCDay()]+')';
+  const user=auth.currentUser;
+  if(!user){active='';list.replaceChildren();list.hidden=true}
+  const ready=user&&['customers','reservations','signals'].every(k=>synced[k]&&synced[k]!=='error');
+  const replies=user&&_rt.built&&_rt.input&&todoLive?.uid===user.uid;
+  const data=user?model(day):{};
+  const values={today:ready&&data.today+'대',review:ready&&data.review.length+'건',todo:replies&&data.todo+'건',
+   topics:replies&&data.topics.length+'개',sales:user&&synced.customers&&synced.customers!=='error'&&(data.sales.length&&data.sales.every(c=>price(c)===null)?'금액 미확인':money(data.sales.reduce((s,c)=>s+(price(c)??0),0)))};
+  for(const btn of panel.querySelectorAll('[data-mb]')){
+   const k=btn.dataset.mb;by(k).textContent=values[k]||'—';btn.disabled=!values[k];
+   if(!['today','todo'].includes(k))btn.setAttribute('aria-expanded',String(active===k&&!!values[k]));
+  }
+  by('status').textContent=!user?'':autoError||(Object.values(synced).includes('error')?'일정 연결 오류 · 새로고침해 주세요':!navigator.onLine||Object.values(synced).includes('cache')||_rt.banner?'이전 기록 포함 · 연결 확인 필요':!ready||!replies?'일정과 상담을 확인하고 있어요':'CRM 기준 · 항목을 누르면 내역이 열립니다');
+  if(active&&!values[active])active='';
+  detail(data);
+ }
+ function refresh(source,cached){
+  if(source==='reset'){for(const k of Object.keys(synced))delete synced[k];active=''}
+  else if(source)synced[source]=cached==='error'?'error':cached?'cache':true;
+  try{paint()}catch(e){by('status').textContent='브리핑을 불러오지 못했습니다';console.warn('브리핑',e.name)}
+ }
+ window.mbRefresh=refresh;
+ panel.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-mb]');if(!btn||btn.disabled||!auth.currentUser)return;
+  const k=btn.dataset.mb;
+  if(k==='today')return calendar(kst());
+  if(k==='todo'){showPage('todo',document.getElementById('nav-todo'));rtSetView('todo');window.scrollTo(0,0);return}
+  active=active===k?'':k;refresh();
+ });
+ window.addEventListener('online',()=>refresh());window.addEventListener('offline',()=>refresh());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ setInterval(()=>{if(stamp!==kst())refresh()},30000);
+ refresh();
+})();
+
+</script>
 </div><!-- /app-body -->
 </body>
 </html>
