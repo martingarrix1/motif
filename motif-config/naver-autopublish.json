@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224521293501",
-    "at": "2026-12-18T06:54:54Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -406,6 +403,14 @@
       "tistory": "https://motif-jeonju.tistory.com/242",
       "wordpress": "https://motif-jeonju.com/jeonju-ppf-newcar-range-old-car/",
       "at": "2026-12-17T07:07:56Z",
+      "bing": true,
+      "google": "requested"
+    },
+    "224521293501": {
+      "title": "전주 PPF. PPF 위에 유리막코팅까지 해야 할까요",
+      "tistory": "https://motif-jeonju.tistory.com/243",
+      "wordpress": "https://motif-jeonju.com/jeonju-ppf-glass-coating/",
+      "at": "2026-12-18T07:06:31Z",
       "bing": true,
       "google": "requested"
     }
