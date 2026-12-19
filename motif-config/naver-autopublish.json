@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224522551026",
-    "at": "2026-12-19T06:54:58Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -414,6 +411,14 @@
       "tistory": "https://motif-jeonju.tistory.com/243",
       "wordpress": "https://motif-jeonju.com/jeonju-ppf-glass-coating/",
       "at": "2026-12-18T07:06:31Z",
+      "bing": true,
+      "google": "requested"
+    },
+    "224522551026": {
+      "title": "전주 테슬라 블랙박스. 감시모드의 전력 소모 때문에 블랙박스를 장착한다구요?",
+      "tistory": "https://motif-jeonju.tistory.com/244",
+      "wordpress": "https://motif-jeonju.com/jeonju-tesla-dashcam-sentry-mode/",
+      "at": "2026-12-19T07:25:00Z",
       "bing": true,
       "google": "requested"
     }
