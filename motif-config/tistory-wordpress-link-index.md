@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 242편 · 워드프레스 180편 · 마지막 갱신 2026-12-19 (매일 아침 자동 갱신)
+티스토리 244편 · 워드프레스 182편 · 마지막 갱신 2026-12-20 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -102,7 +102,8 @@
 - 26-04-18 | 전주 LX 썬팅 — 열차단 수치보다 먼저 확인해야 할 것들 | https://motif-jeonju.tistory.com/14 | 솔라가드 LX · 열차단·TSER · 내구성·보증
 - 26-03-29 | 전주썬팅 제니스 IR, 홈페이지 스펙이 말하지 않는 것 | https://motif-jeonju.tistory.com/2 | 제니스 IR · 농도 선택 · 열차단·TSER
 
-### 썬팅-농도·시야·법규 (17편)
+### 썬팅-농도·시야·법규 (18편)
+- 26-12-19 | 전주 테슬라 블랙박스. 감시모드의 전력 소모 때문에 블랙박스를 장착한다구요 | https://motif-jeonju.tistory.com/244 | 테슬라 · 가격·비용 · 전기차
 - 26-12-13 | 썬팅 농도. 부부가 함께 운전하는 차라면 누구에게 맞추어야 할까요 | https://motif-jeonju.tistory.com/238 | 솔라가드 LX · 제니스 IR · 농도 선택 · 가격·비용
 - 26-12-06 | 전주 블랙박스 교체. 문콕을 겪은 벤츠 AMG GT에 넥시안 360X와 에너팩을 장착했습니다 | https://motif-jeonju.tistory.com/231 | 벤츠 · 가격·비용 · 농도 선택
 - 26-12-01 | 썬팅 시인성. 같은 농도인데 밤길에서 느끼는 차이는 왜 클까요 | https://motif-jeonju.tistory.com/223 | 솔라가드 LX · 제니스 IR · 농도 선택 · 비교
@@ -269,7 +270,8 @@
 - 26-07-24 | 전주 GV70 썬팅 조합 — 전면 LX, 측후면 제니스IR로 나눈 이유 | https://motif-jeonju.tistory.com/119 | GV70 · 솔라가드 LX · 제니스 IR · 농도 선택 · 열차단·TSER
 - 26-07-13 | 여수에서 전주까지, 기아 EV5 차주가 제니스 IR을 고집한 이유 | https://motif-jeonju.tistory.com/108 | EV5 · 제니스 IR · 솔라가드 LX · 가격·비용 · 전파·하이패스
 
-### 매장·철학·기타 (5편)
+### 매장·철학·기타 (6편)
+- 26-12-20 | 전주 자동차 실내클리닝. 출산을 앞두고 계신 분들을 위해 준비했습니다 | https://motif-jeonju.tistory.com/245 | 야와라 · 가격·비용 · 중고차·재시공
 - 26-12-04 | 전주 모티프 이야기. 여러 브랜드보다 하나의 기준을 선택한 이유 | https://motif-jeonju.tistory.com/229 | 엑스펠 · 가격·비용
 - 26-11-09 | 갓 칠한 벽에 액자를 걸어 본 적 있으신가요 | https://motif-jeonju.tistory.com/183 | 가격·비용 · 내구성·보증
 - 26-11-08 | 자동차는 같은 색상이라도 | https://motif-jeonju.tistory.com/178 | 보그 · 가격·비용 · 열차단·TSER
@@ -335,7 +337,8 @@
 - 26-06-20 | 솔라가드 퀀텀 Q&A | 풀메탈 반사필름의 원리·TSER 맹점·전파 간섭까지 | https://motif-jeonju.com/solargard-quantum-reflection/ | 퀀텀 · 열차단·TSER · 전파·하이패스
 - 26-06-10 | 전주썬팅 고를 때 열차단율만 보면 안 되는 이유 | 점검할 4가지 기준 | https://motif-jeonju.com/%ec%a0%84%ec%a3%bc%ec%8d%ac%ed%8c%85-%ea%b3%a0%eb%a5%bc-%eb%95%8c-%ec%97%b4%ec%b0%a8%eb%8b%a8%ec%9c%a8%eb%a7%8c-%eb%b3%b4%eb%a9%b4-%ec%95%88-%eb%90%98%eb%8a%94-%ec%9d%b4%ec%9c%a0-%ec%a0%90%ea%b2%80/ | 열차단·TSER
 
-### 썬팅-농도·시야·법규 (22편)
+### 썬팅-농도·시야·법규 (23편)
+- 26-12-19 | 테슬라 블랙박스 Q&A — 감시모드 전력 소모 · 보조배터리 · 추가 장착 기준 | https://motif-jeonju.com/jeonju-tesla-dashcam-sentry-mode/ | 테슬라
 - 26-12-13 | 썬팅 농도 Q&A — 부부가 함께 운전하는 차 · 시인성 기준 · 사생활보호 · 밝은 농도 열차단 | https://motif-jeonju.com/jeonju-tinting-density-couple-driving/ | 농도 선택 · 열차단·TSER
 - 26-12-10 | 렌트카 썬팅 Q&A — 쿠폰 필름 대신 솔라가드 S라인 · 농도 구성 · 시공 기준 | https://motif-jeonju.com/jeonju-rental-car-s-line/ | S라인 · 농도 선택
 - 26-12-07 | 적외선 차단율 99% Q&A — 측정 파장 범위 · IRER과 TSER · 밝은 농도 비교 | https://motif-jeonju.com/jeonju-infrared-99-rejection/ | 농도 선택 · 열차단·TSER
@@ -410,7 +413,8 @@
 - 26-06-15 | 전주 신차패키지 출고 절차 Q&A | 검수·번호판·시공 순서 총정리 | https://motif-jeonju.com/jeonju-newcar-package-process/
 - 26-06-03 | 전주 신차패키지 3종 비교 가이드 | 에센셜 vs 시그니처 vs 프레스티지 — 어떤 게 나에게 맞을까? | https://motif-jeonju.com/22-2/ | 비교
 
-### PPF·랩핑 (38편)
+### PPF·랩핑 (39편)
+- 26-12-20 | 아이가 태어나기 전 차 준비는 어디까지 할까 — 실내 클리닝 · PPF 교체 · 썬팅 재시공 · 가죽코팅 기준 | https://motif-jeonju.com/jeonju-car-interior-cleaning-baby/ | 중고차·재시공
 - 26-12-18 | PPF 유리막코팅 Q&A — 방오성 · 9H의 의미 · PPF 위에 시공하는 기준 | https://motif-jeonju.com/jeonju-ppf-glass-coating/
 - 26-12-17 | 전주 PPF 시공 범위 Q&A — 기존 차의 거슬리던 곳 · 프론트 패키지 · 전체 PPF | https://motif-jeonju.com/jeonju-ppf-newcar-range-old-car/
 - 26-12-14 | 전주 신차패키지 연말 할인 Q&A — 아낀 차값을 쓸 곳 · 틴팅 예산 배분 · PPF와 유리막코팅 | https://motif-jeonju.com/jeonju-newcar-year-end-discount/
