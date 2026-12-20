@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224523572675",
-    "at": "2026-12-20T01:11:58Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -422,6 +419,14 @@
       "tistory": "https://motif-jeonju.tistory.com/244",
       "wordpress": "https://motif-jeonju.com/jeonju-tesla-dashcam-sentry-mode/",
       "at": "2026-12-19T07:25:00Z",
+      "bing": true,
+      "google": "requested"
+    },
+    "224523572675": {
+      "title": "전주 자동차 실내클리닝. 출산을 앞두고 계신 분들을 위해 준비했습니다.",
+      "tistory": "https://motif-jeonju.tistory.com/245",
+      "wordpress": "https://motif-jeonju.com/jeonju-car-interior-cleaning-baby/",
+      "at": "2026-12-20",
       "bing": true,
       "google": "requested"
     }
