@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224524664740",
-    "at": "2026-12-21T00:54:57Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -430,6 +427,14 @@
       "tistory": "https://motif-jeonju.tistory.com/245",
       "wordpress": "https://motif-jeonju.com/jeonju-car-interior-cleaning-baby/",
       "at": "2026-12-20",
+      "bing": true,
+      "google": "requested"
+    },
+    "224524664740": {
+      "title": "전주 썬팅. 딜러 서비스에 50만 원을 더 보태면 정말 좋은 필름이 시공될까요?",
+      "tistory": "https://motif-jeonju.tistory.com/246",
+      "wordpress": "https://motif-jeonju.com/jeonju-dealer-tinting-upgrade-cost/",
+      "at": "2026-12-21T01:07:26Z",
       "bing": true,
       "google": "requested"
     }
