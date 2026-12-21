@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 244편 · 워드프레스 182편 · 마지막 갱신 2026-12-20 (매일 아침 자동 갱신)
+티스토리 245편 · 워드프레스 183편 · 마지막 갱신 2026-12-21 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -44,7 +44,8 @@
 - 26-05-05 | 카시트 위 그 작은 피부를 위한 선택, 제니스 IR | 산타페 시그니처 패키지 시공기 | https://motif-jeonju.tistory.com/32 | 제니스 IR · 솔라가드 LX · 가격·비용 · 농도 선택
 - 26-03-31 | 버텍스 1100 vs 솔라가드 제니스IR | https://motif-jeonju.tistory.com/5 | 제니스 IR · 버텍스 1100 · 비교 · 가격·비용
 
-### 썬팅-원리·일반 (33편)
+### 썬팅-원리·일반 (34편)
+- 26-12-21 | 전주 썬팅. 딜러 서비스에 50만 원을 더 보태면 정말 좋은 필름이 시공될까요 | https://motif-jeonju.tistory.com/246 | 솔라가드 LX · 가격·비용 · 농도 선택
 - 26-12-05 | 썬팅 필름의 내구성은 무엇을 기준으로 판단해야 할까요 | https://motif-jeonju.tistory.com/230 | 솔라가드 LX · 내구성·보증 · 가격·비용
 - 26-11-28 | 전주 썬팅 '반반사 필름'이라는 표현 왜 잘못됐을까요 | https://motif-jeonju.tistory.com/219 | 솔라가드 LX · 반사 · 가격·비용
 - 26-11-27 | 전주 썬팅 모티프가 분야별 전담 체제로 하루 한두 대 예약제만 고집하는 이유 | https://motif-jeonju.tistory.com/216 | 가격·비용 · 시공 품질
@@ -302,7 +303,8 @@
 - 26-07-17 | 전주 제니스 IR 프로모션 — 비반사 세라믹 썬팅 선택 기준 총정리 | https://motif-jeonju.com/jeonju-non-reflective-tinting/ | 제니스 IR · 구조·기술 · 반사
 - 26-06-03 | 비반사 블랙, 제니스는 누구를 위한 필름인가— 전주 썬팅 가이드 | https://motif-jeonju.com/%eb%b9%84%eb%b0%98%ec%82%ac-%eb%b8%94%eb%9e%99-%ec%a0%9c%eb%8b%88%ec%8a%a4%eb%8a%94-%eb%88%84%ea%b5%ac%eb%a5%bc-%ec%9c%84%ed%95%9c-%ed%95%84%eb%a6%84%ec%9d%b8%ea%b0%80-%ec%a0%84%ec%a3%bc/ | 제니스 IR · 반사
 
-### 썬팅-원리·일반 (11편)
+### 썬팅-원리·일반 (12편)
+- 26-12-21 | 딜러 서비스 썬팅에 50만 원을 더 내기 전에 — 실제 투자액 계산과 추가금이 아깝지 않은 경우 | https://motif-jeonju.com/jeonju-dealer-tinting-upgrade-cost/ | 가격·비용
 - 26-11-10 | 전주 썬팅. 편광 선글라스를 쓰면 자동차 유리가 무지개처럼 보이는 이유 | https://motif-jeonju.com/jeonju-polarized-sunglasses-rainbow/
 - 26-11-06 | 세라믹 필름은 열을 어떻게 차단할까? 나노 세라믹의 과학 | https://motif-jeonju.com/ceramic-film-heat-absorption-nano-ceramic-science/ | 구조·기술
 - 26-08-03 | 전기차 공조 부하와 열차단 — 전주 · 전북 전기차 썬팅 기준 | https://motif-jeonju.com/jeonju-ev-hvac-load/ | 열차단·TSER · 전기차
