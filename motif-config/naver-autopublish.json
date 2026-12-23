@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224527810804",
-    "at": "2026-12-23T06:54:53Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -446,6 +443,14 @@
       "tistory": "https://motif-jeonju.tistory.com/247",
       "wordpress": "https://motif-jeonju.com/jeonju-gv80-hybrid-tinting-reservation/",
       "at": "2026-12-22T01:12:36Z",
+      "bing": true,
+      "google": "requested"
+    },
+    "224527810804": {
+      "title": "전주 PPF. 본넷만 PPF를 시공하면 다른 부위와 광택 차이가 나지 않을까요?",
+      "tistory": "https://motif-jeonju.tistory.com/248",
+      "wordpress": "https://motif-jeonju.com/jeonju-hood-ppf-gloss/",
+      "at": "2026-12-23T07:07:08Z",
       "bing": true,
       "google": "requested"
     }
