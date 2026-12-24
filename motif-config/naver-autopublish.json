@@ -1,11 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224528969295",
-    "at": "2026-12-24T12:54:53Z",
-    "note": "pending wp retry via cloudinary (2 posts)"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -457,29 +453,59 @@
       "at": "2026-12-23T07:07:08Z",
       "bing": true,
       "google": "requested"
-    }
-  },
-  "skipped": {},
-  "pending": {
+    },
     "224528969295": {
       "title": "전주 중고차 패키지. 신차를 구매하신 분들께만 혜택을 드릴 이유가 있을까요",
       "tistory": "https://motif-jeonju.tistory.com/249",
-      "wordpress": null,
-      "wp_status": "held: wp media upload fails (uploads/2026/12 move error 500)",
-      "planned_slug": "jeonju-used-car-package",
+      "wordpress": "https://motif-jeonju.com/jeonju-used-car-package/",
       "at": "2026-12-24T07:11:26Z",
       "bing": true,
-      "google": "requested"
+      "google": "requested",
+      "wp_at": "2026-12-24T13:12:29Z",
+      "cloudinary": [
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-1",
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-2",
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-3",
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-4",
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-5",
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-6",
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-7",
+        "motif/blog/jeonju-used-car-package/jeonju-used-car-package-8"
+      ],
+      "og": "motif-default",
+      "wp_bing": true,
+      "wp_google": "requested"
     },
     "224529120657": {
       "title": "전주 테슬라 모델Y 주니퍼 컬러 PPF. 휠과 깔맞춤을 좀 해봤습니다.",
       "tistory": "https://motif-jeonju.tistory.com/250",
-      "wordpress": null,
-      "wp_status": "held: wp media upload fails (uploads/2026/12 move error 500)",
-      "planned_slug": "jeonju-modely-juniper-color-ppf",
+      "wordpress": "https://motif-jeonju.com/jeonju-modely-juniper-color-ppf/",
       "at": "2026-12-24T07:11:26Z",
       "bing": true,
-      "google": "requested"
+      "google": "requested",
+      "wp_at": "2026-12-24T13:12:29Z",
+      "cloudinary": [
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-1",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-2",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-3",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-4",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-5",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-6",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-7",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-8",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-9",
+        "motif/blog/jeonju-modely-juniper-color-ppf/jeonju-modely-juniper-color-ppf-10",
+        "EC_A0_84_EC_A3_BC-_ED_85_8C_EC_8A_AC_EB_9D_BC-_EC_A3_BC_EB_8B_88_ED_8D_BC-_EC_BB_AC_EB_9F_AC-PPF-11"
+      ],
+      "og": "motif-default",
+      "wp_bing": true,
+      "wp_google": "requested"
     }
+  },
+  "skipped": {},
+  "pending": {},
+  "cloudinaryCheck": {
+    "at": "2026-12-24T13:12:29Z",
+    "used": 0
   }
 }
