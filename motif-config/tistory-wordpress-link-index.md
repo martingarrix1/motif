@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 246편 · 워드프레스 184편 · 마지막 갱신 2026-12-23 (매일 아침 자동 갱신)
+티스토리 247편 · 워드프레스 185편 · 마지막 갱신 2026-12-24 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -192,7 +192,8 @@
 - 26-04-24 | 전주·익산 신차패키지 완벽 가이드 | 에센셜 99만원부터 프레스티지 250만원까지 3종 비교 | https://motif-jeonju.tistory.com/20 | 솔라가드 LX · 제니스 IR · 가격·비용 · 비교
 - 26-04-04 | 테슬라 주니퍼 신차패키지, 전주 모티프가 제안하는 기준 | https://motif-jeonju.tistory.com/8 | 주니퍼 · 솔라가드 LX · 제니스 IR · 가격·비용 · 농도 선택
 
-### PPF·랩핑 (44편)
+### PPF·랩핑 (45편)
+- 26-12-23 | 전주 PPF. 본넷만 PPF를 시공하면 다른 부위와 광택 차이가 나지 않을까요 | https://motif-jeonju.tistory.com/248 | 엑스펠 · 비교 · 가격·비용
 - 26-12-18 | 전주 PPF. PPF 위에 유리막코팅까지 해야 할까요 | https://motif-jeonju.tistory.com/243 | 엑스펠 · 가격·비용 · 시공 후 관리
 - 26-12-17 | 전주 PPF. 신차에 어디까지 시공할지 고민이시라면 지금 타시는 차를 한번 보세요 | https://motif-jeonju.tistory.com/242 | 가격·비용
 - 26-12-12 | 신차 출고 때 못 했던 PPF. 이미 타고 있는 차에 시공해도 괜찮을까요 | https://motif-jeonju.tistory.com/237 | 엑스펠 · 가격·비용 · 시공 후 관리
@@ -417,7 +418,8 @@
 - 26-06-15 | 전주 신차패키지 출고 절차 Q&A | 검수·번호판·시공 순서 총정리 | https://motif-jeonju.com/jeonju-newcar-package-process/
 - 26-06-03 | 전주 신차패키지 3종 비교 가이드 | 에센셜 vs 시그니처 vs 프레스티지 — 어떤 게 나에게 맞을까? | https://motif-jeonju.com/22-2/ | 비교
 
-### PPF·랩핑 (39편)
+### PPF·랩핑 (40편)
+- 26-12-23 | 본넷만 PPF를 시공해도 펜더와 광택이 어긋나 보이지 않을까 — 오렌지필 · 황변 · 끝단 마감으로 보는 판단 기준 | https://motif-jeonju.com/jeonju-hood-ppf-gloss/ | 시공 품질
 - 26-12-20 | 아이가 태어나기 전 차 준비는 어디까지 할까 — 실내 클리닝 · PPF 교체 · 썬팅 재시공 · 가죽코팅 기준 | https://motif-jeonju.com/jeonju-car-interior-cleaning-baby/ | 중고차·재시공
 - 26-12-18 | PPF 유리막코팅 Q&A — 방오성 · 9H의 의미 · PPF 위에 시공하는 기준 | https://motif-jeonju.com/jeonju-ppf-glass-coating/
 - 26-12-17 | 전주 PPF 시공 범위 Q&A — 기존 차의 거슬리던 곳 · 프론트 패키지 · 전체 PPF | https://motif-jeonju.com/jeonju-ppf-newcar-range-old-car/
