@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224530282068",
-    "at": "2026-12-25T06:54:48Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -503,6 +500,25 @@
       "og": "motif-default",
       "wp_bing": true,
       "wp_google": "requested"
+    },
+    "224530282068": {
+      "title": "전주 썬팅. 산타클로스를 기다리던 아이가 이제는 신차 출고를 기다립니다.",
+      "tistory": "https://motif-jeonju.tistory.com/251",
+      "wordpress": "https://motif-jeonju.com/jeonju-newcar-delivery-waiting/",
+      "at": "2026-12-25T07:10:52Z",
+      "bing": false,
+      "bing_note": "웹마스터도구 로그아웃 · WP는 Rank Math IndexNow 자동 전송에 맡김",
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-newcar-delivery-waiting/jeonju-newcar-delivery-waiting-1",
+        "motif/blog/jeonju-newcar-delivery-waiting/jeonju-newcar-delivery-waiting-2",
+        "motif/blog/jeonju-newcar-delivery-waiting/jeonju-newcar-delivery-waiting-3",
+        "motif/blog/jeonju-newcar-delivery-waiting/jeonju-newcar-delivery-waiting-4",
+        "motif/blog/jeonju-newcar-delivery-waiting/jeonju-newcar-delivery-waiting-5",
+        "motif/blog/jeonju-newcar-delivery-waiting/jeonju-newcar-delivery-waiting-6"
+      ],
+      "og": "motif-default",
+      "wp_id": 2461
     }
   },
   "skipped": {},
@@ -510,5 +526,9 @@
   "cloudinaryCheck": {
     "at": "2026-12-24T13:12:29Z",
     "used": 0
+  },
+  "loginAlert": {
+    "at": "2026-12-25T07:10:52Z",
+    "sites": "빙 웹마스터도구"
   }
 }
