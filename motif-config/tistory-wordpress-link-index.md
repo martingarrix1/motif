@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 247편 · 워드프레스 185편 · 마지막 갱신 2026-12-24 (매일 아침 자동 갱신)
+티스토리 249편 · 워드프레스 187편 · 마지막 갱신 2026-12-25 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -192,7 +192,8 @@
 - 26-04-24 | 전주·익산 신차패키지 완벽 가이드 | 에센셜 99만원부터 프레스티지 250만원까지 3종 비교 | https://motif-jeonju.tistory.com/20 | 솔라가드 LX · 제니스 IR · 가격·비용 · 비교
 - 26-04-04 | 테슬라 주니퍼 신차패키지, 전주 모티프가 제안하는 기준 | https://motif-jeonju.tistory.com/8 | 주니퍼 · 솔라가드 LX · 제니스 IR · 가격·비용 · 농도 선택
 
-### PPF·랩핑 (45편)
+### PPF·랩핑 (46편)
+- 26-12-24 | 전주 테슬라 모델Y 주니퍼 컬러 PPF. 휠과 깔맞춤을 좀 해봤습니다. | https://motif-jeonju.tistory.com/250 | 모델Y · 주니퍼 · 컬러 PPF · 스텔스·무광 · 가격·비용
 - 26-12-23 | 전주 PPF. 본넷만 PPF를 시공하면 다른 부위와 광택 차이가 나지 않을까요 | https://motif-jeonju.tistory.com/248 | 엑스펠 · 비교 · 가격·비용
 - 26-12-18 | 전주 PPF. PPF 위에 유리막코팅까지 해야 할까요 | https://motif-jeonju.tistory.com/243 | 엑스펠 · 가격·비용 · 시공 후 관리
 - 26-12-17 | 전주 PPF. 신차에 어디까지 시공할지 고민이시라면 지금 타시는 차를 한번 보세요 | https://motif-jeonju.tistory.com/242 | 가격·비용
@@ -273,7 +274,8 @@
 - 26-07-24 | 전주 GV70 썬팅 조합 — 전면 LX, 측후면 제니스IR로 나눈 이유 | https://motif-jeonju.tistory.com/119 | GV70 · 솔라가드 LX · 제니스 IR · 농도 선택 · 열차단·TSER
 - 26-07-13 | 여수에서 전주까지, 기아 EV5 차주가 제니스 IR을 고집한 이유 | https://motif-jeonju.tistory.com/108 | EV5 · 제니스 IR · 솔라가드 LX · 가격·비용 · 전파·하이패스
 
-### 매장·철학·기타 (6편)
+### 매장·철학·기타 (7편)
+- 26-12-24 | 전주 중고차 패키지. 신차를 구매하신 분들께만 혜택을 드릴 이유가 있을까요 | https://motif-jeonju.tistory.com/249 | 솔라가드 LX · 중고차·재시공 · 가격·비용
 - 26-12-20 | 전주 자동차 실내클리닝. 출산을 앞두고 계신 분들을 위해 준비했습니다 | https://motif-jeonju.tistory.com/245 | 야와라 · 가격·비용 · 중고차·재시공
 - 26-12-04 | 전주 모티프 이야기. 여러 브랜드보다 하나의 기준을 선택한 이유 | https://motif-jeonju.tistory.com/229 | 엑스펠 · 가격·비용
 - 26-11-09 | 갓 칠한 벽에 액자를 걸어 본 적 있으신가요 | https://motif-jeonju.tistory.com/183 | 가격·비용 · 내구성·보증
@@ -418,7 +420,9 @@
 - 26-06-15 | 전주 신차패키지 출고 절차 Q&A | 검수·번호판·시공 순서 총정리 | https://motif-jeonju.com/jeonju-newcar-package-process/
 - 26-06-03 | 전주 신차패키지 3종 비교 가이드 | 에센셜 vs 시그니처 vs 프레스티지 — 어떤 게 나에게 맞을까? | https://motif-jeonju.com/22-2/ | 비교
 
-### PPF·랩핑 (40편)
+### PPF·랩핑 (42편)
+- 26-12-24 | 컬러 PPF는 언제 랩핑보다 합리적일까 — 전체 PPF를 계획했다면 차액으로 보는 계산 · 화이트 주니퍼의 새틴 크롬 니켈 알로이 사례 | https://motif-jeonju.com/jeonju-modely-juniper-color-ppf/ | 주니퍼 · 컬러 PPF
+- 26-12-24 | 중고차를 사면 썬팅 · 블랙박스 · PPF는 어디까지 바꿀까 — 그대로 쓸 것과 바꿀 것 · 후면 열선 재시공 · 중고차 인수 패키지 | https://motif-jeonju.com/jeonju-used-car-package/ | 중고차·재시공
 - 26-12-23 | 본넷만 PPF를 시공해도 펜더와 광택이 어긋나 보이지 않을까 — 오렌지필 · 황변 · 끝단 마감으로 보는 판단 기준 | https://motif-jeonju.com/jeonju-hood-ppf-gloss/ | 시공 품질
 - 26-12-20 | 아이가 태어나기 전 차 준비는 어디까지 할까 — 실내 클리닝 · PPF 교체 · 썬팅 재시공 · 가죽코팅 기준 | https://motif-jeonju.com/jeonju-car-interior-cleaning-baby/ | 중고차·재시공
 - 26-12-18 | PPF 유리막코팅 Q&A — 방오성 · 9H의 의미 · PPF 위에 시공하는 기준 | https://motif-jeonju.com/jeonju-ppf-glass-coating/
