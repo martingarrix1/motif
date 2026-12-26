@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 249편 · 워드프레스 187편 · 마지막 갱신 2026-12-25 (매일 아침 자동 갱신)
+티스토리 250편 · 워드프레스 188편 · 마지막 갱신 2026-12-26 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -163,7 +163,8 @@
 - 26-05-07 | 전주 썬팅 재시공, 예산 안에서 전면에 비중을 더 둔 베뉴 케이스 | 제니스 IR + 티타늄 위치별 매칭 | https://motif-jeonju.tistory.com/34 | 제니스 IR · 티타늄 · 중고차·재시공 · 가격·비용
 - 26-05-03 | 가족을 위한 배려는 멀리 있지 않습니다 | BMW X7 솔라가드 LX 전체 재시공 사례 | https://motif-jeonju.tistory.com/30 | 카니발 · 팰리세이드 · 솔라가드 LX · 중고차·재시공 · 가격·비용
 
-### 신차패키지·신차검수 (27편)
+### 신차패키지·신차검수 (28편)
+- 26-12-25 | 전주 썬팅. 산타클로스를 기다리던 아이가 이제는 신차 출고를 기다립니다. | https://motif-jeonju.tistory.com/251 | 가격·비용
 - 26-12-22 | 전주 GV80 하이브리드 썬팅. 아직 출고일도 정해지지 않았는데 예약부터 해야 할까요 | https://motif-jeonju.tistory.com/247 | GV80 · 솔라가드 LX · 가격·비용 · 농도 선택
 - 26-12-16 | 전주 신차검수. 모티프가 직접 만든 디지털 리포트로 신차를 기록하는 이유 | https://motif-jeonju.tistory.com/241 | 가격·비용
 - 26-12-14 | 전주 신차패키지. 연말 할인으로 아낀 차값은 어디에 쓰는 게 좋을까요 | https://motif-jeonju.tistory.com/239 | 솔라가드 LX · 가격·비용 · 농도 선택
@@ -492,7 +493,8 @@
 - 26-07-13 | 전기차 EV5 썬팅 — 솔라가드 제니스 IR을 고른 3가지 기준 | https://motif-jeonju.com/jeonju-ev5-zenith-ir/ | EV5 · 제니스 IR · 전기차
 - 26-06-11 | 전주 카니발·패밀리카 썬팅, 아이 위해 봐야 할 5가지 기준 | https://motif-jeonju.com/%ec%a0%84%ec%a3%bc-%ec%b9%b4%eb%8b%88%eb%b0%9c%c2%b7%ed%8c%a8%eb%b0%80%eb%a6%ac%ec%b9%b4-%ec%8d%ac%ed%8c%85-%ec%95%84%ec%9d%b4-%ec%9c%84%ed%95%b4-%eb%b4%90%ec%95%bc-%ed%95%a0-5%ea%b0%80%ec%a7%80/ | 카니발
 
-### 매장·철학·기타 (4편)
+### 매장·철학·기타 (5편)
+- 26-12-25 | 탁송으로 먼저 도착한 신차에 도장 불량이 보이면 인수거부할까 — 폴리싱과 재도장 · 부품 교환 범위로 보는 판단 기준 | https://motif-jeonju.com/jeonju-newcar-delivery-waiting/
 - 26-11-10 | 갓 칠한 벽에 액자를 걸어 본 적 있으신가요 | https://motif-jeonju.com/jeonju-ppf-repaint-bumper-cure/
 - 26-11-08 | 자동차는 같은 색상이라도 | https://motif-jeonju.com/jeonju-solargard-vogue-color/
 - 26-08-07 | 복사열과 체감 온도 — 계기 온도가 설명하지 못하는 것 | https://motif-jeonju.com/jeonju-radiant-heat/
