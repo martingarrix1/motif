@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224531240624",
-    "at": "2026-12-26T06:54:39Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -522,6 +519,25 @@
       ],
       "og": "motif-default",
       "wp_id": 2461
+    },
+    "224531240624": {
+      "title": "테슬라 모델 Y 주니퍼 출고 전 필독서. 신차검수부터 출고 후 일주일까지",
+      "tistory": "https://motif-jeonju.tistory.com/252",
+      "wordpress": "https://motif-jeonju.com/jeonju-modely-juniper-delivery-checklist/",
+      "at": "2026-12-26T07:13:47Z",
+      "bing": false,
+      "bing_note": "웹마스터도구 로그아웃 · WP는 Rank Math IndexNow 자동 전송에 맡김",
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-modely-juniper-delivery-checklist/jeonju-modely-juniper-delivery-checklist-1",
+        "motif/blog/jeonju-modely-juniper-delivery-checklist/jeonju-modely-juniper-delivery-checklist-2",
+        "motif/blog/jeonju-modely-juniper-delivery-checklist/jeonju-modely-juniper-delivery-checklist-3",
+        "motif/blog/jeonju-modely-juniper-delivery-checklist/jeonju-modely-juniper-delivery-checklist-4",
+        "motif/blog/jeonju-modely-juniper-delivery-checklist/jeonju-modely-juniper-delivery-checklist-5",
+        "motif/blog/jeonju-modely-juniper-delivery-checklist/jeonju-modely-juniper-delivery-checklist-6"
+      ],
+      "og": "motif-default",
+      "wp_id": 2468
     }
   },
   "skipped": {},
@@ -531,7 +547,7 @@
     "used": 0
   },
   "loginAlert": {
-    "at": "2026-12-25T07:10:52Z",
+    "at": "2026-12-26T07:13:47Z",
     "sites": "빙 웹마스터도구"
   }
 }
