@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224532291759",
-    "at": "2026-12-27T06:54:54Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -541,6 +538,25 @@
       ],
       "og": "motif-default",
       "wp_id": 2468
+    },
+    "224532291759": {
+      "title": "전주 신차패키지. 빌트인캠 옵션을 선택했는데 블랙박스를 또 구매해야 할까요?",
+      "tistory": "https://motif-jeonju.tistory.com/253",
+      "wordpress": "https://motif-jeonju.com/jeonju-builtin-cam-dashcam/",
+      "at": "2026-12-27T07:12:42Z",
+      "bing": false,
+      "bing_note": "웹마스터도구 로그아웃 · WP는 Rank Math IndexNow 자동 전송에 맡김",
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-builtin-cam-dashcam/jeonju-builtin-cam-dashcam-1",
+        "motif/blog/jeonju-builtin-cam-dashcam/jeonju-builtin-cam-dashcam-2",
+        "motif/blog/jeonju-builtin-cam-dashcam/jeonju-builtin-cam-dashcam-3",
+        "motif/blog/jeonju-builtin-cam-dashcam/jeonju-builtin-cam-dashcam-4",
+        "motif/blog/jeonju-builtin-cam-dashcam/jeonju-builtin-cam-dashcam-5",
+        "motif/blog/jeonju-builtin-cam-dashcam/jeonju-builtin-cam-dashcam-6"
+      ],
+      "og": "motif-default",
+      "wp_id": 2474
     }
   },
   "skipped": {},
@@ -550,7 +566,7 @@
     "used": 0
   },
   "loginAlert": {
-    "at": "2026-12-26T07:13:47Z",
+    "at": "2026-12-27T07:12:42Z",
     "sites": "빙 웹마스터도구"
   }
 }
