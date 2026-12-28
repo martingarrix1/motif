@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 251편 · 워드프레스 189편 · 마지막 갱신 2026-12-27 (매일 아침 자동 갱신)
+티스토리 252편 · 워드프레스 190편 · 마지막 갱신 2026-12-28 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -163,7 +163,8 @@
 - 26-05-07 | 전주 썬팅 재시공, 예산 안에서 전면에 비중을 더 둔 베뉴 케이스 | 제니스 IR + 티타늄 위치별 매칭 | https://motif-jeonju.tistory.com/34 | 제니스 IR · 티타늄 · 중고차·재시공 · 가격·비용
 - 26-05-03 | 가족을 위한 배려는 멀리 있지 않습니다 | BMW X7 솔라가드 LX 전체 재시공 사례 | https://motif-jeonju.tistory.com/30 | 카니발 · 팰리세이드 · 솔라가드 LX · 중고차·재시공 · 가격·비용
 
-### 신차패키지·신차검수 (29편)
+### 신차패키지·신차검수 (30편)
+- 26-12-27 | 전주 신차패키지. 빌트인캠 옵션을 선택했는데 블랙박스를 또 구매해야 할까요 | https://motif-jeonju.tistory.com/253 | 기아 · 가격·비용
 - 26-12-26 | 테슬라 모델 Y 주니퍼 출고 전 필독서. 신차검수부터 출고 후 일주일까지 | https://motif-jeonju.tistory.com/252 | 모델Y · 주니퍼 · 가격·비용 · 시공 후 관리
 - 26-12-25 | 전주 썬팅. 산타클로스를 기다리던 아이가 이제는 신차 출고를 기다립니다. | https://motif-jeonju.tistory.com/251 | 가격·비용
 - 26-12-22 | 전주 GV80 하이브리드 썬팅. 아직 출고일도 정해지지 않았는데 예약부터 해야 할까요 | https://motif-jeonju.tistory.com/247 | GV80 · 솔라가드 LX · 가격·비용 · 농도 선택
@@ -345,7 +346,8 @@
 - 26-06-20 | 솔라가드 퀀텀 Q&A | 풀메탈 반사필름의 원리·TSER 맹점·전파 간섭까지 | https://motif-jeonju.com/solargard-quantum-reflection/ | 퀀텀 · 열차단·TSER · 전파·하이패스
 - 26-06-10 | 전주썬팅 고를 때 열차단율만 보면 안 되는 이유 | 점검할 4가지 기준 | https://motif-jeonju.com/%ec%a0%84%ec%a3%bc%ec%8d%ac%ed%8c%85-%ea%b3%a0%eb%a5%bc-%eb%95%8c-%ec%97%b4%ec%b0%a8%eb%8b%a8%ec%9c%a8%eb%a7%8c-%eb%b3%b4%eb%a9%b4-%ec%95%88-%eb%90%98%eb%8a%94-%ec%9d%b4%ec%9c%a0-%ec%a0%90%ea%b2%80/ | 열차단·TSER
 
-### 썬팅-농도·시야·법규 (23편)
+### 썬팅-농도·시야·법규 (24편)
+- 26-12-27 | 빌트인캠이 있는 신차에 블랙박스를 하나 더 달아야 할 때와 아닐 때 | https://motif-jeonju.com/jeonju-builtin-cam-dashcam/
 - 26-12-19 | 테슬라 블랙박스 Q&A — 감시모드 전력 소모 · 보조배터리 · 추가 장착 기준 | https://motif-jeonju.com/jeonju-tesla-dashcam-sentry-mode/ | 테슬라
 - 26-12-13 | 썬팅 농도 Q&A — 부부가 함께 운전하는 차 · 시인성 기준 · 사생활보호 · 밝은 농도 열차단 | https://motif-jeonju.com/jeonju-tinting-density-couple-driving/ | 농도 선택 · 열차단·TSER
 - 26-12-10 | 렌트카 썬팅 Q&A — 쿠폰 필름 대신 솔라가드 S라인 · 농도 구성 · 시공 기준 | https://motif-jeonju.com/jeonju-rental-car-s-line/ | S라인 · 농도 선택
