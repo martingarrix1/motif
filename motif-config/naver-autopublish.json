@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224533493128",
-    "at": "2026-12-28T06:55:04Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -560,6 +557,24 @@
       ],
       "og": "motif-default",
       "wp_id": 2474
+    },
+    "224533493128": {
+      "title": "전주 PPF. 전체 PPF까지 시공해 놓고 세차를 그렇게 하신다구요?",
+      "tistory": "https://motif-jeonju.tistory.com/254",
+      "wordpress": "https://motif-jeonju.com/jeonju-full-ppf-car-wash/",
+      "at": "2026-12-28T07:14:01Z",
+      "bing": false,
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-full-ppf-car-wash/jeonju-full-ppf-car-wash-1",
+        "motif/blog/jeonju-full-ppf-car-wash/jeonju-full-ppf-car-wash-2",
+        "motif/blog/jeonju-full-ppf-car-wash/jeonju-full-ppf-car-wash-3",
+        "motif/blog/jeonju-full-ppf-car-wash/jeonju-full-ppf-car-wash-4",
+        "motif/blog/jeonju-full-ppf-car-wash/jeonju-full-ppf-car-wash-5",
+        "motif/blog/jeonju-full-ppf-car-wash/jeonju-full-ppf-car-wash-6"
+      ],
+      "og": "motif-default",
+      "note": "빙 웹마스터 로그아웃으로 빙 제출 못함. WP 편집기 core/html 저장이 비는 문제로 REST로 본문 저장"
     }
   },
   "skipped": {},
@@ -569,7 +584,7 @@
     "used": 0
   },
   "loginAlert": {
-    "at": "2026-12-27T07:12:42Z",
+    "at": "2026-12-28T07:14:01Z",
     "sites": "빙 웹마스터도구"
   }
 }
