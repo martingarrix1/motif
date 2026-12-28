@@ -724,9 +724,11 @@ function doLogout() {
     <div id="memo-list"></div>
   </div>
 
-  <div id="page-invoice" class="page">
+  <div id="page-invoice" oninput="mqClear()" class="page">
     <div class="card">
-      <div class="card-title">📑 견적서 작성</div>
+      <div class="card-title">보험 청구용 견적서</div>
+      <div class="form-group"><label>수신처</label><input id="inv-buyer" type="text" placeholder="보험사명 등 (미입력 시 차종)"></div>
+      <div class="form-group"><label>견적번호</label><input id="inv-no" type="text" placeholder="미입력 시 MQ + 날짜 + 시각"></div>
       <div class="form-group"><label>차량번호</label><input type="text" id="inv-carnumber" placeholder="예) 123가4567"></div>
       <div class="form-group"><label>차종</label><input type="text" id="inv-cartype" placeholder="예) 팰리세이드"></div>
       <div class="form-group"><label>날짜</label><input type="date" id="inv-date"></div>
@@ -734,20 +736,21 @@ function doLogout() {
 
     <div class="card">
       <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
-        <span>품목</span>
+        <span>품목 · 수량 · 단가</span>
         <button onclick="addInvoiceItem()" style="padding:5px 12px;background:#1a1a2e;color:white;border:none;border-radius:8px;font-size:13px;cursor:pointer">+ 추가</button>
       </div>
       <div id="inv-items">
         <div class="inv-item" style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
-          <input type="text" placeholder="품목명" style="flex:2;font-size:14px;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px;font-family:inherit;outline:none">
-          <input type="number" placeholder="금액" inputmode="numeric" style="flex:1;font-size:14px;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px;font-family:inherit;outline:none" oninput="updateInvoiceTotal()">
+          <input type="text" placeholder="품목명" style="flex:2;min-width:0;font-size:14px;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px;font-family:inherit;outline:none">
+          <input type="number" aria-label="수량" min="1" max="9999" value="1" inputmode="numeric" style="width:49px;min-width:0;border:1px solid #ddd;border-radius:8px;padding:10px 4px;text-align:center" oninput="updateInvoiceTotal()">
+    <input type="number" placeholder="단가" min="0" inputmode="numeric" style="flex:1.35;min-width:0;font-size:14px;border:1px solid #ddd;border-radius:10px;padding:10px 5px" oninput="updateInvoiceTotal()">
           <button onclick="removeInvoiceItem(this)" style="padding:8px;background:#ffebee;color:#c62828;border:1px solid #ffcdd2;border-radius:8px;font-size:14px;cursor:pointer;flex-shrink:0">✕</button>
         </div>
       </div>
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid #eee">
         <div style="display:flex;gap:6px;margin-bottom:10px">
-          <button type="button" id="inv-vat-on" onclick="setInvVatMode('vat')" style="flex:1;padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:#1a1a2e;color:white;border:2px solid #1a1a2e">부가세 포함 (10%)</button>
-          <button type="button" id="inv-vat-off" onclick="setInvVatMode('none')" style="flex:1;padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:white;color:#999;border:2px solid #eee">정가만 (부가세 없음)</button>
+          <button type="button" id="inv-vat-on" onclick="setInvVatMode('vat')" style="flex:1;padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:#1a1a2e;color:white;border:2px solid #1a1a2e">부가세 10% 추가</button>
+          <button type="button" id="inv-vat-off" onclick="setInvVatMode('none')" style="flex:1;padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:white;color:#999;border:2px solid #eee">입력 금액 그대로</button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span style="font-size:13px;color:#888">공급가액</span>
@@ -772,8 +775,12 @@ function doLogout() {
       <div class="form-group"><textarea id="inv-note" placeholder="특이사항 입력" style="height:80px;resize:none"></textarea></div>
     </div>
 
+    <button class="btn btn-primary" onclick="mqShow()">보험 청구용 견적서 미리보기</button>
+    <div id="mq-preview"></div>
+    <details style="margin-top:18px"><summary>기존 양식으로 드라이브에 저장</summary>
+    <p style="font-size:13px">기존 양식은 수신처와 견적번호를 제외하고 품목별 금액으로 저장합니다.</p>
     <button class="btn btn-primary" onclick="submitInvoice()" id="inv-submit-btn">📑 견적서 생성</button>
-    <div id="inv-result" style="margin-top:12px"></div>
+    <div id="inv-result" style="margin-top:12px"></div></details>
     <div style="height:24px"></div>
   </div>
 
@@ -4312,17 +4319,162 @@ async function submitCalendarForm(dateStr) {
 
 // ─── 견적서 ──────────────────────────────────────────────
 
+let mqUrl='';
+function mqClear(){
+  if(mqUrl) URL.revokeObjectURL(mqUrl);
+  mqUrl='';
+  document.getElementById('mq-preview').replaceChildren();
+}
+function mqRows(){
+  return Array.from(document.querySelectorAll('.inv-item'),row=>{
+    const [name,qty,price]=row.querySelectorAll('input');
+    return {name:name.value.trim(),qty:Number(qty.value),unit:Number(price.value),price:Number(price.value)*Number(qty.value),entered:price.value!==''||price.validity.badInput};
+  });
+}
+function mqRead(){
+  const val=id=>String(document.getElementById('inv-'+id).value).trim();
+  const date=val('date'), car=val('cartype'), plate=val('carnumber');
+  if(!date||!(car||plate)) throw Error('날짜와 차종 또는 차량번호를 입력해 주세요.');
+  const rows=mqRows().filter(r=>r.name||r.entered);
+  if(!rows.length||rows.some(r=>!r.name||!Number.isInteger(r.qty)||r.qty<1||r.qty>9999||!Number.isSafeInteger(r.unit)||r.unit<0||!Number.isFinite(r.price))) throw Error('품목명, 수량(1~9999), 원 단위 단가를 확인해 주세요.');
+  const sub=rows.reduce((s,r)=>s+r.price,0);
+  let tax=invVatMode==='none'?0:rows.reduce((s,r)=>s+Math.round(r.price/10),0);
+  const entered=Number(val('total-input'));
+  if(invVatMode==='vat'&&rows.length===1&&rows[0].qty===1&&Math.round(entered/1.1)===sub)tax=entered-sub;
+  const total=sub+tax;
+  if(!total||total>99999999999||total!==Number(val('total-input'))) throw Error('품목 금액과 합계를 확인해 주세요.');
+  const no=val('no')||'MQ'+date.replaceAll('-','')+'-'+new Date().toTimeString().slice(0,8).replaceAll(':','');
+  return {date,car,plate,no,buyer:val('buyer')||car||'보험청구',note:val('note'),rows,sub,tax,total};
+}
+function mqPage({date,car,plate,no,buyer,note,rows,sub,tax,total}){
+  const canvas=document.createElement('canvas');
+  canvas.width=2264;canvas.height=3200;
+  const g=canvas.getContext('2d');
+  g.scale(4,4);
+  const fmt=n=>n.toLocaleString('ko-KR');
+  function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+  function line(x,y,u,v,w=.45,c='#555'){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
+  function frame(y,h){g.strokeStyle='#222';g.lineWidth=.8;g.strokeRect(40,y,486,h)}
+  function font(size,weight){g.font=weight+' '+size+'px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif'}
+  function t(s,x,y,size=10,w=500,a='left',limit=470,color='#181818'){
+    font(size,w);g.fillStyle=color;g.textAlign=a;g.textBaseline='middle';
+    if(g.measureText(s).width>limit*1.55)throw Error('문구가 너무 깁니다. '+String(s).slice(0,12)+'… 항목을 줄여 주세요.');
+    g.fillText(String(s),x,y,limit);
+  }
+  function wrap(s,max){
+    font(10,500);
+    const out=[];
+    for(const p of s.split('\n')){
+      let part='';
+      for(const letter of p){
+        if(g.measureText(part+letter).width>max){out.push(part);part=''}
+        part+=letter;
+      }
+      out.push(part);
+    }
+    return out;
+  }
+  const notes=note?wrap(note,470):[];
+  const data=rows.map(r=>({...r,lines:wrap(r.name,246)}));
+  while(data.length<6)data.push({lines:['']});
+  const extras=data.reduce((s,r)=>s+r.lines.length-1,0);
+  const rowH=Math.min(28.2,(208-extras*12-notes.length*13-(tax?19:0))/data.length);
+  if(rowH<14)throw Error('A4 한 장을 초과합니다. 품목 또는 특이사항을 줄여 주세요.');
+  box(0,0,566,800,'white');
+  t('견 적 서',283,120,26,800,'center');
+  t('No. '+no,526,142,9,600,'right',250,'#555');
+  line(40,167,526,167,1.2,'#222');
+  t(buyer.replace(/\s*귀하$/,'')+' 귀하',45,187,13,700,'left',372);
+  t(date,526,187,10,500,'right');
+  t('차량  '+[plate,car].filter(Boolean).join(' · '),45,206);
+  box(40,225,41,103,'#f4f4f4');frame(225,103);
+  for(const x of [81,151])line(x,225,x,328);
+  for(const x of [331,384]){line(x,225,x,276.5);line(x,302,x,328)}
+  for(const y of [251,276.5,302])line(81,y,526,y);
+  Array.from('공급자').forEach((c,i)=>t(c,60,259+i*18,10,700,'center'));
+  ['등록번호','상 호','업 태'].forEach((s,i)=>t(s,116,[238,264,315][i],9,500,'center'));
+  t('사업장',116,284,9,500,'center');t('소재지',116,294,9,500,'center');
+  t('성 명',357,264,9,500,'center');t('종 목',357,315,9,500,'center');
+  const sp=RC_SUPPLIER_DEFAULT, company='도담자동차멀티샵';
+  t(sp.bizno,158,238,12,700);t(company,158,264,11,700);t(sp.ceo,392,264,11,700);
+  t(sp.addr,158,289);t(sp.type,158,315);t(sp.item,392,315);
+  rcDrawSeal(g,453,264,22,sp.seal);
+  const cream='#f7f5e9';
+  box(40,340,486,33,cream);frame(340,33);
+  t('합계금액',51,357,10,700);t('일금 '+numberToKoreanJS(total)+'원정',115,357,11,700,'left',244);
+  t('₩ '+fmt(total),515,357,15,700,'right',145);
+  box(40,384,486,22,'#eee');
+  ['품 목','수량','단 가','금 액'].forEach((s,i)=>t(s,[170,322,389,480][i],395,10,600,'center'));
+  let y=406;line(40,y,526,y);
+  for(const r of data){
+    const h=rowH+(r.lines.length-1)*12, mid=y+h/2;
+    r.lines.forEach((s,i)=>t(s,46,y+rowH/2+i*12,10,500,'left',248));
+    if(r.name){
+      t(r.qty,322,mid,10,500,'center',40);t(fmt(r.unit),426,mid,10,500,'right',76);t(fmt(r.price),519,mid,11,700,'right',80);
+    }
+    y+=h;line(40,y,526,y,.4,'#bbb');
+  }
+  for(const x of [300,345,433])line(x,384,x,y);
+  if(tax){t('공급가액  '+fmt(sub)+' 원     부가세  '+fmt(tax)+' 원',519,y+10,10,500,'right');y+=19}
+  box(40,y,486,23,cream);line(40,y,526,y,.4,'#bbb');
+  t('합 계',352,y+12,10,700);t(fmt(total),519,y+12,12,700,'right',130);
+  y+=23;frame(384,y-384);
+  for(const s of notes){t(s,46,y+11);y+=13}
+  t('위와 같이 견적합니다.',283,y+36,13,700,'center');
+  t(date.replaceAll('-','. ')+'.',283,y+61,10,500,'center');
+  line(40,y+92,526,y+92,.4,'#ccc');
+  t([company,sp.addr,sp.tel].join(' · '),283,y+107,8.5,500,'center',475,'#666');
+  g.globalCompositeOperation='destination-over';
+  box(0,0,566,800,'white');
+  return canvas;
+}
+// A4 단일 페이지. 외부 서비스에 고객 정보나 PDF를 보내지 않는다.
+function mqPdf(canvas){
+  const jpg=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.96).split(',')[1]),c=>c.charCodeAt(0));
+  const chunks=[],offsets=[0];let size=0;
+  function put(v){chunks.push(v);size+=v.length}
+  function obj(s){offsets.push(size);put((offsets.length-1)+' 0 obj\n'+s+'\nendobj\n')}
+  put('%PDF-1.4\n');
+  obj('<< /Type /Catalog /Pages 2 0 R >>');
+  obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /X 5 0 R >> >> /Contents 4 0 R >>');
+  const body='q 595.28 0 0 841.89 0 0 cm /X Do Q\n';
+  obj('<< /Length '+body.length+' >>\nstream\n'+body+'endstream');
+  offsets.push(size);
+  put('5 0 obj\n<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');
+  put(jpg);put('\nendstream\nendobj\n');
+  const start=size;
+  put('xref\n0 6\n0000000000 65535 f \n');
+  offsets.slice(1).forEach(n=>put(String(n).padStart(10,'0')+' 00000 n \n'));
+  put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
+  return new Blob(chunks,{type:'application/pdf'});
+}
+function mqShow(){
+  mqClear();
+  try{
+    const d=mqRead(),c=mqPage(d),el=document.getElementById('mq-preview');
+    mqUrl=URL.createObjectURL(mqPdf(c));
+    c.style.cssText='width:100%;height:auto;border:1px solid #ddd';
+    const a=document.createElement('a');a.href=mqUrl;a.download='견적서_'+(d.plate||d.car)+'_'+d.date+'.pdf';
+    a.textContent='보험 청구용 PDF 다운로드';a.className='btn btn-primary';
+    a.style.cssText='display:block;text-align:center;text-decoration:none;margin:10px 0';
+    el.append(c,a);el.scrollIntoView({block:'nearest'});
+  }catch(e){showToast(e.message)}
+}
+
 function addInvoiceItem() {
+  mqClear();
   const container = document.getElementById('inv-items');
   const div = document.createElement('div');
   div.className = 'inv-item';
   div.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;align-items:center';
   div.innerHTML = `
-    <input type="text" placeholder="품목명" style="flex:2;font-size:14px;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px;font-family:inherit;outline:none">
-    <input type="number" placeholder="금액" inputmode="numeric" style="flex:1;font-size:14px;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px;font-family:inherit;outline:none" oninput="updateInvoiceTotal()">
+    <input type="text" placeholder="품목명" style="flex:2;min-width:0;font-size:14px;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px;font-family:inherit;outline:none">
+    <input type="number" aria-label="수량" min="1" max="9999" value="1" inputmode="numeric" style="width:49px;min-width:0;border:1px solid #ddd;border-radius:8px;padding:10px 4px;text-align:center" oninput="updateInvoiceTotal()">
+    <input type="number" placeholder="단가" min="0" inputmode="numeric" style="flex:1.35;min-width:0;font-size:14px;border:1px solid #ddd;border-radius:10px;padding:10px 5px" oninput="updateInvoiceTotal()">
     <button onclick="removeInvoiceItem(this)" style="padding:8px;background:#ffebee;color:#c62828;border:1px solid #ffcdd2;border-radius:8px;font-size:14px;cursor:pointer;flex-shrink:0">✕</button>
   `;
-  container.appendChild(div);
+  container.appendChild(div);updateInvoiceTotal();
 }
 
 function removeInvoiceItem(btn) {
@@ -4355,7 +4507,9 @@ function setInvVatMode(mode) {
 }
 
 function updateInvoiceTotal() {
-  const prices = [...document.querySelectorAll('.inv-item input[type="number"]')].map(el => parseInt(el.value) || 0);
+  mqClear();
+  const rows=mqRows(),prices=rows.map(r=>r.price);
+  document.getElementById('inv-total-input').readOnly=rows.length!==1||rows[0].qty!==1;
   const sub = prices.reduce((a, b) => a + b, 0);
   const tax = (invVatMode === 'none') ? 0 : prices.reduce((a, b) => a + Math.round(b * 0.1), 0);
   const total = sub + tax;
@@ -4380,9 +4534,8 @@ function recalcFromTotal() {
   renderInvoiceAmounts(supply, vat, total);
 
   // 품목이 1개면 그 품목 금액(공급가)을 역산값으로 자동 채움
-  const priceInputs = [...document.querySelectorAll('.inv-item input[type="number"]')];
-  if (priceInputs.length === 1) {
-    priceInputs[0].value = supply > 0 ? supply : '';
+  if(mqRows().length===1&&mqRows()[0].qty===1){
+    document.querySelector('.inv-item input[placeholder="단가"]').value=supply||'';
   }
 }
 
@@ -4423,8 +4576,9 @@ async function submitInvoice() {
   const date      = document.getElementById('inv-date').value;
   const note      = document.getElementById('inv-note').value.trim();
   if (!carType || !date) { showToast('차종과 날짜를 입력해주세요'); return; }
-  const items = [...document.querySelectorAll('.inv-item')].map(el => ({ name: el.querySelectorAll('input')[0].value.trim(), price: el.querySelectorAll('input')[1].value || '0' })).filter(it => it.name);
-  if (!items.length) { showToast('품목을 최소 1개 입력해주세요'); return; }
+  let items;
+  try {items=mqRead().rows.map(r=>({name:r.qty===1?r.name:r.name+' × '+r.qty,price:String(r.price)}))}
+  catch(e){showToast(e.message);return}
   const btn = document.getElementById('inv-submit-btn');
   btn.disabled = true; btn.textContent = '⏳ 생성 중...';
   try {
@@ -4443,7 +4597,7 @@ async function submitInvoice() {
 
 function initInvoice() {
   const d = document.getElementById('inv-date');
-  if (!d.value) d.value = new Date().toISOString().slice(0,10);
+  if (!d.value) d.value = new Date(Date.now()+32400000).toISOString().slice(0,10);
 }
 
 // ─── 간이영수증 ───────────────────────────────────────────────
@@ -5013,6 +5167,11 @@ function openCalendarWarrantyPopup(name, carType, phone, timestamp, dateStr) {
 function calWarrantyGo(type, name, carType, phone, timestamp, dateStr, btn) {
   document.getElementById('cal-warranty-popup').remove();
   if (type === 'invoice') {
+    if((mqRows().some(r=>r.name||r.entered)||['buyer','no','carnumber','note'].some(id=>document.getElementById('inv-'+id).value))&&!confirm('작성 중인 견적서를 비우고 새 견적서를 작성할까요?'))return;
+    mqClear();
+    for(const id of ['buyer','no','carnumber','note','cartype'])document.getElementById('inv-'+id).value='';
+    document.getElementById('inv-result').replaceChildren();
+    document.getElementById('inv-items').replaceChildren();addInvoiceItem();
     showPage('invoice', null);
     setTimeout(() => {
       document.getElementById('inv-cartype').value = carType;
