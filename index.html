@@ -775,9 +775,9 @@ function doLogout() {
       <div class="form-group"><textarea id="inv-note" placeholder="특이사항 입력" style="height:80px;resize:none"></textarea></div>
     </div>
 
-    <button class="btn btn-primary" onclick="mqShow()">보험 청구용 견적서 미리보기</button>
+    <button class="btn btn-primary" onclick="mqShow()">보험 견적서 생성 · 드라이브 자동 저장</button>
     <div id="mq-preview"></div>
-    <details style="margin-top:18px"><summary>기존 양식으로 드라이브에 저장</summary>
+    <details style="margin-top:18px"><summary>기존 양식 저장 (공유 폴더)</summary>
     <p style="font-size:13px">기존 양식은 수신처와 견적번호를 제외하고 품목별 금액으로 저장합니다.</p>
     <button class="btn btn-primary" onclick="submitInvoice()" id="inv-submit-btn">📑 견적서 생성</button>
     <div id="inv-result" style="margin-top:12px"></div></details>
@@ -4321,6 +4321,7 @@ async function submitCalendarForm(dateStr) {
 
 let mqUrl='';
 function mqClear(){
+  if(mqStop){mqStop();mqStop=null}
   if(mqUrl) URL.revokeObjectURL(mqUrl);
   mqUrl='';
   document.getElementById('mq-preview').replaceChildren();
@@ -4398,7 +4399,7 @@ function mqPage({date,car,plate,no,buyer,note,rows,sub,tax,total}){
   const sp=RC_SUPPLIER_DEFAULT, company='도담자동차멀티샵';
   t(sp.bizno,158,238,12,700);t(company,158,264,11,700);t(sp.ceo,392,264,11,700);
   t(sp.addr,158,289);t(sp.type,158,315);t(sp.item,392,315);
-  rcDrawSeal(g,453,264,22,sp.seal);
+  mqSeal(g);
   const cream='#f7f5e9';
   box(40,340,486,33,cream);frame(340,33);
   t('합계금액',51,357,10,700);t('일금 '+numberToKoreanJS(total)+'원정',115,357,11,700,'left',244);
@@ -4449,16 +4450,89 @@ function mqPdf(canvas){
   put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
   return new Blob(chunks,{type:'application/pdf'});
 }
+function mqSeal(g){
+  g.save();g.translate(453,264);g.rotate(-.045);g.scale(.44,.44);
+  g.strokeStyle='#a7231c';g.globalAlpha=.94;
+  for(const [r,w] of [[49,3.5],[43.8,1.3]]){
+    g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke()
+  }
+  g.lineJoin='round';g.lineCap='round';g.lineWidth=3.65;
+  function stroke(...paths){
+    g.beginPath();
+    for(const p of paths){g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1])}
+    g.stroke();
+  }
+  function oval(x,y,rx,ry){g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);g.stroke()}
+  // 김 광
+  stroke([-28,-22,-15,-22,-15,-14,-33,-14],[-6,-35,-6,-14],[-32,-8,-6,-8,-6,-1,-32,-1,-32,-8]);
+  stroke([5,-31,19,-30,20,-24],[12,-24,12,-18],[5,-18,22,-18],[28,-24,28,-14],[28,-19,34,-19]);
+  oval(18,-6,12,4);
+  // 현 印
+  stroke([-27,5,-19,5],[-35,11,-14,11],[-7,5,-7,26],[-12,16,-7,16],[-12,22,-7,22],[-19,27,-19,32,-6,32]);
+  oval(-23,20,7,4.6);
+  stroke([16,5,6,8,6,32,15,29],[6,18,15,18],[21,29,21,6,34,6,34,16,28,18]);
+  g.restore()
+}
+async function mqPackage(blob,label){
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const enc=new TextEncoder(),decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+  const b64=data=>{let s='';for(let i=0;i<data.length;i+=8192)s+=String.fromCharCode(...data.subarray(i,i+8192));return btoa(s)};
+  const pub=await crypto.subtle.importKey('spki',decode('MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqP5Ci8TAOVlNAksipmt4nqubS/8WbYmFrp4mlQNv6S4sGW6y4aWYdlHDTLfMW9ITnA/4haQvxZECB6eIprDuHeoHPYoyuT8mpZFgcIf7zlkZWsf3PTzBD8R7wu1V2wafPN+n3IHgI0LaxFhmkedQIE4wTIZ/vTzw7babKU9a7j/+CrXgQUh05+ZgPrKNZti0zcToqLHmTgcxyrsDQItFNzJzibLT3FNtopadbampMHSh2xXXo0v0DfBSwU8lE5o0BXtizT16Bnnu2B/vL24LNfYOwiOnanNzSUhDHbO/BNkxARXD7InE4DuF6MtHZ/pbzbOoQhqd2HUaavbAqQ2EzdVVqFon/ZnY6OmjH8aXk7e30wJ9HMGGlc0olLv4dZY0+n0nWXCRfrTN7YKmaNp/TKMO1X5NLkn7rOfUHi08I3gJ+tSqayGiZA5+arjTwK899yo2ifUrqOeiW5cJd57Uvu2P6peWQHP0f8P2gbppxN/HlVTQGWffA5QEsLC1fl7FAgMBAAE='),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const key=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const aes=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt']);
+  const body=new Blob([label,'\n',bytes]);
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id)},aes,await body.arrayBuffer());
+  const wrapped=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,key);
+  const payload=b64(new Uint8Array(await new Blob([wrapped,iv,data]).arrayBuffer()));
+  if(payload.length>1030000)throw Error('PDF 용량 초과');
+  return {id,payload};
+}
+let mqStop=null;
+async function mqSave(blob,d,box){
+  const status=document.createElement('p'),retry=document.createElement('button');
+  retry.type='button';retry.textContent='저장 상태 다시 확인';retry.hidden=true;
+  box.append(status,retry);
+  let task;
+  async function save(){
+    retry.hidden=true;status.textContent='드라이브 저장 요청 중…';
+    try{
+      if(!auth.currentUser)throw Error();
+      task??=await mqPackage(blob,[d.plate||d.car,d.no].join('_').replace(/[^가-힣a-zA-Z0-9 _-]/g,'').slice(0,70));
+      const ref=db.collection('insuranceQuoteJobs').doc(task.id);
+      await db.runTransaction(async tx=>{
+        const old=await tx.get(ref);
+        if(!old.exists||old.data().state==='error')tx.set(ref,{state:'pending',payload:task.payload,created:firebase.firestore.FieldValue.serverTimestamp()});
+      });
+      if(!box.contains(status))return;
+      status.textContent='저장 대기 중 · 맥과 드라이브가 실행 중이면 자동 저장됩니다.';
+      if(mqStop)mqStop();
+      mqStop=ref.onSnapshot(s=>{
+        if(!s.exists||s.metadata.fromCache)return;
+        const state=s.data().state;
+        if(state==='saved'){
+          status.textContent='맥의 드라이브 폴더에 저장됨 · ';
+          const link=document.createElement('a');link.href='https://drive.google.com/drive/folders/1_u13xghk2f8MvajMbM_8bEdF9GvdD_Cz';
+          link.textContent='보험 청구용 견적서 열기';link.target='_blank';link.rel='noopener';status.append(link);
+        }else if(state==='error'){status.textContent='자동 저장 실패 · PDF를 직접 내려받아 주세요.';retry.hidden=false}
+      },failed);
+    }catch(e){failed()}
+  }
+  function failed(){status.textContent='자동 저장 미확인 · PDF 다운로드 가능';retry.hidden=false}
+  retry.onclick=save;await save()
+}
+
 function mqShow(){
+  if(mqUrl){document.getElementById('mq-preview').scrollIntoView({block:'nearest'});return}
   mqClear();
   try{
     const d=mqRead(),c=mqPage(d),el=document.getElementById('mq-preview');
-    mqUrl=URL.createObjectURL(mqPdf(c));
+    const blob=mqPdf(c);mqUrl=URL.createObjectURL(blob);
     c.style.cssText='width:100%;height:auto;border:1px solid #ddd';
     const a=document.createElement('a');a.href=mqUrl;a.download='견적서_'+(d.plate||d.car)+'_'+d.date+'.pdf';
     a.textContent='보험 청구용 PDF 다운로드';a.className='btn btn-primary';
     a.style.cssText='display:block;text-align:center;text-decoration:none;margin:10px 0';
-    el.append(c,a);el.scrollIntoView({block:'nearest'});
+    el.append(c,a);mqSave(blob,d,el);el.scrollIntoView({block:'nearest'});
   }catch(e){showToast(e.message)}
 }
 
