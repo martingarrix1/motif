@@ -4450,9 +4450,11 @@ function mqPdf(canvas){
   put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
   return new Blob(chunks,{type:'application/pdf'});
 }
-function mqSeal(g){
-  g.save();g.translate(453,264);g.rotate(-.045);g.scale(.44,.44);
-  g.strokeStyle='#a7231c';g.globalAlpha=.94;
+function mqSeal(out){
+  const n=200,layer=document.createElement('canvas');
+  layer.width=layer.height=n;
+  const g=layer.getContext('2d');
+  g.translate(100,100);g.rotate(-.045);g.scale(1.76,1.76);
   for(const [r,w] of [[49,3.5],[43.8,1.3]]){
     g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke()
   }
@@ -4471,7 +4473,35 @@ function mqSeal(g){
   stroke([-27,5,-19,5],[-35,11,-14,11],[-7,5,-7,26],[-12,16,-7,16],[-12,22,-7,22],[-19,27,-19,32,-6,32]);
   oval(-23,20,7,4.6);
   stroke([16,5,6,8,6,32,15,29],[6,18,15,18],[21,29,21,6,34,6,34,16,28,18]);
-  g.restore()
+  // Stable paper grain keeps retries of the same PDF identical.
+  let seed=76241;
+  function grain(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const field=(sx,sy=sx)=>{
+    const stride=Math.ceil(n/sx)+2;
+    const v=Float32Array.from({length:stride*(Math.ceil(n/sy)+2)},()=>grain()-.5);
+    return (x,y)=>{
+      const u=x/sx,w=y/sy,i=Math.floor(u),j=Math.floor(w),k=j*stride+i,a=u-i,b=w-j;
+      return (v[k]*(1-a)+v[k+1]*a)*(1-b)+(v[k+stride]*(1-a)+v[k+stride+1]*a)*b;
+    }
+  };
+  const pressure=field(42),patch=field(10),paper=field(3,2),fiber=field(1.9,1.1);
+  const dx=field(4),dy=field(4),im=g.getImageData(0,0,n,n),p=im.data,src=p.slice();
+  const clamp=t=>Math.max(0,Math.min(1,t));
+  for(let y=3;y<n-3;y++)for(let x=3;x<n-3;x++){
+    const pos=(y*n+x)*4;
+    const u=x+dx(x,y)*1.25+(grain()-.5)*.8,v=y+dy(x,y)*1.25+(grain()-.5)*.8;
+    const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=4*(j*n+i)+3;
+    const mask=((1-b)*(src[k]*(1-a)+src[k+4]*a)+b*(src[k+n*4]*(1-a)+src[k+n*4+4]*a))/255;
+    if(!mask)continue;
+    const press=pressure(x,y)*.64+patch(x,y)*.46;
+    const ink=.975+press+paper(x,y)*.50+fiber(x,y)*.39+(grain()-.5)*.22;
+    const density=clamp(ink);
+    p[pos]=205-38*density;p[pos+1]=52-25*density;p[pos+2]=39-18*density;
+    p[pos+3]=Math.round(255*mask*density*clamp((ink-.31)*4.5));
+  }
+  g.putImageData(im,0,0);
+  out.save();out.globalCompositeOperation='multiply';
+  out.drawImage(layer,428,239,50,50);out.restore();
 }
 async function mqPackage(blob,label){
   const bytes=new Uint8Array(await blob.arrayBuffer());
