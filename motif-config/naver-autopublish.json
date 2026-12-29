@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224534944359",
-    "at": "2026-12-29T00:54:56Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -578,6 +575,24 @@
       ],
       "og": "motif-default",
       "note": "빙 웹마스터 로그아웃으로 빙 제출 못함. WP 편집기 core/html 저장이 비는 문제로 REST로 본문 저장"
+    },
+    "224534944359": {
+      "title": "전주 테슬라 썬팅. 글래스루프는 그냥 썬쉐이드 하세요.",
+      "tistory": "https://motif-jeonju.tistory.com/255",
+      "wordpress": "https://motif-jeonju.com/jeonju-tesla-glassroof-sunshade-first/",
+      "at": "2026-12-29T01:09:26Z",
+      "bing": false,
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-tesla-glassroof-sunshade-first/jeonju-tesla-glassroof-sunshade-first-1",
+        "motif/blog/jeonju-tesla-glassroof-sunshade-first/jeonju-tesla-glassroof-sunshade-first-2",
+        "motif/blog/jeonju-tesla-glassroof-sunshade-first/jeonju-tesla-glassroof-sunshade-first-3",
+        "motif/blog/jeonju-tesla-glassroof-sunshade-first/jeonju-tesla-glassroof-sunshade-first-4",
+        "motif/blog/jeonju-tesla-glassroof-sunshade-first/jeonju-tesla-glassroof-sunshade-first-5",
+        "motif/blog/jeonju-tesla-glassroof-sunshade-first/jeonju-tesla-glassroof-sunshade-first-6"
+      ],
+      "og": "motif-default",
+      "note": "빙 웹마스터 로그아웃으로 빙 제출 못함(워드프레스는 Rank Math IndexNow 자동). WP id 2485 REST 저장 · FAQ 0개"
     }
   },
   "skipped": {},
@@ -587,7 +602,7 @@
     "used": 0
   },
   "loginAlert": {
-    "at": "2026-12-28T07:14:01Z",
+    "at": "2026-12-29T01:09:26Z",
     "sites": "빙 웹마스터도구"
   }
 }
