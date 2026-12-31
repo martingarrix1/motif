@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224537671409",
-    "at": "2026-12-31T00:55:07Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -619,6 +616,26 @@
       ],
       "og": "motif-default",
       "note": "빙 웹마스터 로그아웃으로 빙 제출 못함(워드프레스는 Rank Math IndexNow 자동). WP id 2493 REST 저장 · FAQ 1개 · 사진 3·8 직원 얼굴 블러"
+    },
+    "224537671409": {
+      "title": "모티프를 시작한 지 어느덧 10년이 지났습니다.",
+      "tistory": "https://motif-jeonju.tistory.com/257",
+      "wordpress": "https://motif-jeonju.com/jeonju-motif-10-years/",
+      "at": "2026-12-31T01:11:19Z",
+      "bing": false,
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-1",
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-2",
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-3",
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-4",
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-5",
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-6",
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-7",
+        "motif/blog/jeonju-motif-10-years/jeonju-motif-10-years-8"
+      ],
+      "og": "motif-default",
+      "wp_id": 2499
     }
   },
   "skipped": {},
@@ -628,7 +645,7 @@
     "used": 0
   },
   "loginAlert": {
-    "at": "2026-12-30T01:12:27Z",
+    "at": "2026-12-31T01:11:19Z",
     "sites": "빙 웹마스터도구"
   }
 }
