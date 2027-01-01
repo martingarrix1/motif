@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224539292523",
-    "at": "2027-01-01T06:55:06Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -639,6 +636,25 @@
       ],
       "og": "motif-default",
       "wp_id": 2499
+    },
+    "224539292523": {
+      "title": "새해를 맞아 차계부에 한 가지 더 기록해 두셨으면 합니다",
+      "tistory": "https://motif-jeonju.tistory.com/258",
+      "wordpress": "https://motif-jeonju.com/jeonju-tinting-warranty-record/",
+      "at": "2027-01-01T07:07:41Z",
+      "bing": false,
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-tinting-warranty-record/jeonju-tinting-warranty-record-1",
+        "motif/blog/jeonju-tinting-warranty-record/jeonju-tinting-warranty-record-2",
+        "motif/blog/jeonju-tinting-warranty-record/jeonju-tinting-warranty-record-3",
+        "motif/blog/jeonju-tinting-warranty-record/jeonju-tinting-warranty-record-4",
+        "motif/blog/jeonju-tinting-warranty-record/jeonju-tinting-warranty-record-5",
+        "motif/blog/jeonju-tinting-warranty-record/jeonju-tinting-warranty-record-6"
+      ],
+      "og": "motif-default",
+      "wp_id": 2506,
+      "note": "빙 웹마스터 로그아웃으로 빙 제출 못함(워드프레스는 Rank Math IndexNow 자동) · FAQ 0개 · REST 저장"
     }
   },
   "skipped": {},
@@ -648,7 +664,7 @@
     "used": 0
   },
   "loginAlert": {
-    "at": "2026-12-31T01:11:19Z",
+    "at": "2027-01-01T07:07:41Z",
     "sites": "빙 웹마스터도구"
   }
 }
