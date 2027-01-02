@@ -1,6 +1,6 @@
 # 모티프 티스토리 · 워드프레스 내부 링크 인덱스
 
-티스토리 256편 · 워드프레스 194편 · 마지막 갱신 2027-01-01 (매일 아침 자동 갱신)
+티스토리 257편 · 워드프레스 195편 · 마지막 갱신 2027-01-02 (매일 아침 자동 갱신)
 링크는 같은 블로그 글끼리만 넣습니다 (티스토리↔티스토리 · 워드프레스↔워드프레스). 짝 글끼리는 서로 링크합니다.
 형식: 날짜 | 제목 | URL | 차종 · 제품 · 주제
 
@@ -280,7 +280,8 @@
 - 26-07-24 | 전주 GV70 썬팅 조합 — 전면 LX, 측후면 제니스IR로 나눈 이유 | https://motif-jeonju.tistory.com/119 | GV70 · 솔라가드 LX · 제니스 IR · 농도 선택 · 열차단·TSER
 - 26-07-13 | 여수에서 전주까지, 기아 EV5 차주가 제니스 IR을 고집한 이유 | https://motif-jeonju.tistory.com/108 | EV5 · 제니스 IR · 솔라가드 LX · 가격·비용 · 전파·하이패스
 
-### 매장·철학·기타 (8편)
+### 매장·철학·기타 (9편)
+- 27-01-01 | 새해를 맞아 차계부에 한 가지 더 기록해 두셨으면 합니다 | https://motif-jeonju.tistory.com/258 | 솔라가드 LX · 농도 선택 · 내구성·보증
 - 26-12-31 | 모티프를 시작한 지 어느덧 10년이 지났습니다 | https://motif-jeonju.tistory.com/257 | 가격·비용
 - 26-12-24 | 전주 중고차 패키지. 신차를 구매하신 분들께만 혜택을 드릴 이유가 있을까요 | https://motif-jeonju.tistory.com/249 | 솔라가드 LX · 중고차·재시공 · 가격·비용
 - 26-12-20 | 전주 자동차 실내클리닝. 출산을 앞두고 계신 분들을 위해 준비했습니다 | https://motif-jeonju.tistory.com/245 | 야와라 · 가격·비용 · 중고차·재시공
@@ -314,7 +315,8 @@
 - 26-07-17 | 전주 제니스 IR 프로모션 — 비반사 세라믹 썬팅 선택 기준 총정리 | https://motif-jeonju.com/jeonju-non-reflective-tinting/ | 제니스 IR · 구조·기술 · 반사
 - 26-06-03 | 비반사 블랙, 제니스는 누구를 위한 필름인가— 전주 썬팅 가이드 | https://motif-jeonju.com/%eb%b9%84%eb%b0%98%ec%82%ac-%eb%b8%94%eb%9e%99-%ec%a0%9c%eb%8b%88%ec%8a%a4%eb%8a%94-%eb%88%84%ea%b5%ac%eb%a5%bc-%ec%9c%84%ed%95%9c-%ed%95%84%eb%a6%84%ec%9d%b8%ea%b0%80-%ec%a0%84%ec%a3%bc/ | 제니스 IR · 반사
 
-### 썬팅-원리·일반 (13편)
+### 썬팅-원리·일반 (14편)
+- 27-01-01 | 썬팅 정품은 어떻게 확인할까 — 전자보증서 조회와 차계부에 남길 시공 기록 | https://motif-jeonju.com/jeonju-tinting-warranty-record/ | 내구성·보증
 - 26-12-31 | 더 좋은 썬팅 필름을 권하면서 전면만 시공하자고 한 이유 — 전주 모티프 10년의 상담 기준 | https://motif-jeonju.com/jeonju-motif-10-years/
 - 26-12-21 | 딜러 서비스 썬팅에 50만 원을 더 내기 전에 — 실제 투자액 계산과 추가금이 아깝지 않은 경우 | https://motif-jeonju.com/jeonju-dealer-tinting-upgrade-cost/ | 가격·비용
 - 26-11-10 | 전주 썬팅. 편광 선글라스를 쓰면 자동차 유리가 무지개처럼 보이는 이유 | https://motif-jeonju.com/jeonju-polarized-sunglasses-rainbow/
