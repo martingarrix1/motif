@@ -1,10 +1,7 @@
 {
   "note": "네이버 새 글 → 티스토리·워드프레스 자동 발행 기록. baseline_logNo 이하(이전) 글은 대상이 아니다.",
   "baseline_logNo": "224475873103",
-  "running": {
-    "logNo": "224540318392",
-    "at": "2027-01-02T06:54:48Z"
-  },
+  "running": null,
   "done": {
     "224475873103": {
       "title": "전주 썬팅. 솔라가드 S라인은 왜 역대급 엔트리일까?",
@@ -658,6 +655,25 @@
       "og": "motif-default",
       "wp_id": 2506,
       "note": "빙 웹마스터 로그아웃으로 빙 제출 못함(워드프레스는 Rank Math IndexNow 자동) · FAQ 0개 · REST 저장"
+    },
+    "224540318392": {
+      "title": "전주 전기차 썬팅 한겨울 히터 가동으로 떨어지는 전비와 단열 필름의 원리",
+      "tistory": "https://motif-jeonju.tistory.com/259",
+      "wordpress": "https://motif-jeonju.com/jeonju-ev-winter-range-insulation/",
+      "at": "2027-01-02T07:05:56Z",
+      "bing": false,
+      "google": "requested",
+      "cloudinary": [
+        "motif/blog/jeonju-ev-winter-range-insulation/jeonju-ev-winter-range-insulation-1",
+        "motif/blog/jeonju-ev-winter-range-insulation/jeonju-ev-winter-range-insulation-2",
+        "motif/blog/jeonju-ev-winter-range-insulation/jeonju-ev-winter-range-insulation-3",
+        "motif/blog/jeonju-ev-winter-range-insulation/jeonju-ev-winter-range-insulation-4",
+        "motif/blog/jeonju-ev-winter-range-insulation/jeonju-ev-winter-range-insulation-5",
+        "motif/blog/jeonju-ev-winter-range-insulation/jeonju-ev-winter-range-insulation-6"
+      ],
+      "og": "motif-default",
+      "wp_id": 2513,
+      "note": "빙 웹마스터 로그아웃으로 빙 제출 못함(워드프레스는 Rank Math IndexNow 자동) · FAQ 0개 · REST 저장 · Cloudinary 0.57/25"
     }
   },
   "skipped": {},
@@ -667,7 +683,7 @@
     "used": 0
   },
   "loginAlert": {
-    "at": "2027-01-01T07:07:41Z",
+    "at": "2027-01-02T07:05:56Z",
     "sites": "빙 웹마스터도구"
   }
 }
